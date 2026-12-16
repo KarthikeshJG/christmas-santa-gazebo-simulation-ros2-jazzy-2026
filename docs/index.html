@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Santa Express • A ROS 2 and Gazebo workshop</title>
+<meta name="description" content="Build and fly a Christmas sleigh in Gazebo Harmonic. A hands-on ROS 2 Jazzy workshop with WSL setup, a working package, keyboard teleoperation and gift physics.">
+<style>
+:root{--ink:#142e31;--green:#006756;--red:#b83433;--cream:#faf9f4;--rule:#d8e1dc;--pale:#eaf3ef;--dim:#4e6567;--mono:Consolas,monospace}
+*{box-sizing:border-box}html{scroll-padding-top:83px}body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.65 'Segoe UI',Arial,sans-serif}a{color:var(--green);text-underline-offset:.2em}button,select{font:inherit;color:inherit;cursor:pointer}a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #f0ac42;outline-offset:3px}button{border:0;border-radius:7px}header{position:sticky;z-index:5;top:0;background:#fcfbf7f7;border-bottom:1px solid var(--rule);backdrop-filter:blur(12px)}header div,main,footer{max-width:1210px;padding:0 38px;margin:auto}header div{display:flex;align-items:center;gap:22px;height:65px}header a{text-decoration:none;font-weight:650;font-size:14px}header button{background:none;font-size:14px;color:var(--dim);padding:7px}header .logo{margin-right:auto;display:flex;align-items:center;gap:11px;font-size:19px;font-weight:800;color:var(--ink);letter-spacing:-.7px}#bar{display:block;position:absolute;bottom:-1px;left:0;height:3px;background:#c3423f}
+.intro{display:grid;grid-template-columns:.83fr 1.48fr;gap:44px;align-items:center;padding:50px 0 36px}.tag,h4,aside b,.eyebrow{font:700 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:1.5px;color:var(--red)}h1,h2{font:normal clamp(44px,4.8vw,69px)/1.04 Georgia,serif;letter-spacing:-.045em;margin:18px 0 20px}h1 em{color:var(--green)}.intro p{font-size:18px;line-height:1.55;color:var(--dim);margin-bottom:25px}.btn{display:inline-block;border-radius:8px;text-decoration:none;font-weight:700;background:var(--green);color:white;padding:11px 18px;font-size:15px}.intro .skip{font-size:14px;font-weight:650;margin-left:14px}
+video,img{width:100%;display:block;border-radius:12px}video{aspect-ratio:16/9;background:#142e31;box-shadow:0 15px 34px #12342a1a}figure{margin:25px 0}figcaption,small{display:block;font-size:14px;line-height:1.55;color:var(--dim);margin-top:10px}.intro figure{margin:0}figcaption strong{color:var(--green)}.facts{border-block:1px solid var(--rule);display:flex;justify-content:space-between;gap:14px;padding:15px 0;flex-wrap:wrap;color:var(--dim);font-size:14px}.facts b{color:var(--ink)}
+.shell{display:grid;grid-template-columns:225px minmax(0,796px);gap:7%;padding-top:45px;justify-content:start}aside{position:sticky;top:99px;align-self:start;max-height:calc(100vh - 120px);overflow:auto}aside b{display:block;margin:0 0 13px 13px}aside a{display:block;text-decoration:none;color:var(--dim);font-size:14px;line-height:1.35;padding:10px 11px;border-left:2px solid var(--rule)}aside a span{font:12px var(--mono);margin-right:10px}aside a.active,aside a:hover{background:#e3efe9;color:var(--green);border-color:var(--green);font-weight:650}article{min-width:0}section{padding:43px 0;border-bottom:1px solid var(--rule)}section:first-child{padding-top:0}h2{font-size:clamp(33px,3.1vw,44px);margin:9px 0 21px;line-height:1.15}h3{font-size:22px;line-height:1.35;letter-spacing:-.035em;margin:32px 0 10px}p{margin:11px 0 16px}strong{font-weight:700}li{padding:3px 0}code,kbd{font: .9em var(--mono);background:#e7eeea;color:#154f43;border-radius:4px;padding:.1em .28em;overflow-wrap:anywhere}kbd{background:white;border:1px solid #c2d2cb;box-shadow:0 2px #c2d2cb;color:var(--ink);font-weight:bold;padding:.16em .48em}
+.terminal{background:#102b31;border-radius:11px;margin:17px 0 22px;overflow:hidden;color:#e3f5f2}.terminal div{display:flex;align-items:center;justify-content:space-between;background:#19393f;padding:8px 16px;font:12px var(--mono);color:#a7d5c9}.terminal button{font:600 13px 'Segoe UI',sans-serif;background:#295057;color:white;padding:5px 11px}.terminal button:hover{background:var(--green)}pre{margin:0;padding:17px 19px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;font:14px/1.65 var(--mono);font-variant-ligatures:none}
+.note,details,.lab{padding:16px 21px;background:var(--pale);border-radius:10px;margin:21px 0;font-size:16px}.note{border-left:4px solid var(--green)}.tip{background:#fff0de;border-color:#ce8237}.note p:last-child,details p:last-child{margin-bottom:0}summary{cursor:pointer;font-weight:700}.lab{background:white;border:1px solid var(--rule);padding:22px}.lab h3{margin:0 0 9px}table{border-collapse:collapse;font-size:15px;width:100%;margin:14px 0 22px;overflow-wrap:anywhere}td,th{border-bottom:1px solid var(--rule);vertical-align:top;text-align:left;padding:11px 8px}th{color:var(--green);font-size:13px;background:#eaf1ed}td:first-child{font-weight:600}td code{font-size:14px}.split{display:grid;grid-template-columns:1fr 1fr;gap:19px;align-items:start}.split figure{margin:0}.split .lab{margin:0}.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:17px 0}.keys button{background:#e9f2ed;border:1px solid #c8dbd2;font-size:13px;padding:11px 1px;touch-action:none;user-select:none}.keys b{font:700 18px var(--mono);display:block;color:var(--green);margin-bottom:5px}.keys .wide{grid-column:span 3;background:#f9e8e3}.keys button.on,.keys button:hover{background:#0a6957;color:white}.keys button.on b,.keys button:hover b{color:white}output{display:block;font:14px/1.6 var(--mono);color:var(--green);min-height:45px}.map{width:100%;max-height:415px;background:#e8f1ef;border-radius:8px}.lab input[type=range]{width:100%;accent-color:var(--green);margin:10px 0}.lab label{display:block;font-weight:600;font-size:14px}.flow{display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.45;margin:24px 0}.flow div{flex:1;border-radius:8px;background:#e2efe9;padding:12px;text-align:center}.flow b{display:block;font-size:15px}.flow div:last-child{background:var(--ink);color:white}.tree pre{white-space:pre;line-height:1.6;color:#c6efe4}.tree span{color:#ffe0a6}.check label{display:block;margin:8px 0}.check input{accent-color:var(--green);width:18px;height:18px;margin-right:8px;vertical-align:middle}.check label:has(:checked){color:#597771;text-decoration:line-through}.refs a{margin-right:13px}footer{padding-top:30px;padding-bottom:40px;display:flex;justify-content:space-between;font-size:14px}#jump{display:none}body.present aside{display:none}body.present .shell,body.present .intro{display:block;max-width:1000px;margin:auto}body.present article{font-size:21px}body.present pre{font-size:18px}body.present .intro figure{margin-top:23px}
+@media(max-width:980px){.intro{grid-template-columns:1fr;gap:26px;padding:35px 0}.intro figure{max-width:810px}.shell{display:block}.intro h1 br{display:none}aside{display:none}article{max-width:800px;margin:auto}#jump{display:block;max-width:165px;border:1px solid #ccc;background:white;border-radius:6px;font-size:13px;padding:6px}header div,main,footer{padding-inline:22px}header div{gap:8px}}
+@media(max-width:640px){header div,main,footer{padding-inline:16px}header .logo{font-size:16px;gap:7px}header button{display:none}header a:not(.logo){font-size:12px}#jump{max-width:98px}body{font-size:16px}.split{grid-template-columns:1fr}.split figure img{max-width:410px;margin:auto}.flow{display:grid;grid-template-columns:1fr}.flow span{text-align:center;transform:rotate(90deg)}.facts{display:grid;grid-template-columns:1fr 1fr;font-size:13px}.lab{padding:14px}td,th{padding:8px 5px}td,td code{font-size:13px}pre{font-size:13px}.shell{padding-top:28px}.facts span b{display:block}h1{font-size:45px}.intro .skip{margin-left:5px}}
+@media print{header,aside,footer,.terminal button,.intro a,.keys{display:none!important}.shell,.intro,article,main{display:block;margin:0;padding:0}body{background:white;font-size:11pt}.terminal,.terminal div,.tree pre,.tree span{color:black;background:#f5f5f5}pre,.tree pre{white-space:pre-wrap;font-size:9pt}h2,h3{break-after:avoid}figure,.lab,.terminal,tr{break-inside:avoid}video{max-width:65%}section{padding:16px 0}}
+</style></head><body id="top">
+<header><div><a class="logo" href="#top"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#006756"/><path fill="#fff8de" d="M16 4 9 14h4l-6 7h8v5h2v-5h8l-6-7h4z"/><circle cx="25" cy="7" r="3" fill="#ffac75"/></svg>Santa Express</a>
+<select id="jump" aria-label="Go to chapter"><option value="top">Chapters</option></select><button id="present">Present</button><button onclick="print()">Print</button><a href="https://github.com/KarthikeshJG/christmas-santa-gazebo-simulation-ros2-jazzy-2026">GitHub ↗</a></div><i id="bar"></i></header>
+<main>
+<div class="intro"><div><div class="tag">Robotics workshop &nbsp; / &nbsp; 2026</div>
+<h1>Fly Santa’s sleigh <br><em>with ROS 2</em></h1>
+<p>Turn a keypress into a flight command, steer through a snowy village and watch Gazebo take over when Santa lets go of a gift.</p>
+<a class="btn" href="#setup">Start the workshop ↓</a><a class="skip" href="#clone">Skip to cloning</a></div>
+<figure><video id="film" controls playsinline preload="metadata" poster="media/poster.jpg" src="media/flight.mp4" aria-label="Gazebo demo showing a gift delivery and a flight above the roofs"></video><figcaption><strong>00:24 &nbsp; / &nbsp; Gazebo recording</strong> &nbsp; Santa waves, releases a gift and climbs above the village. The bell melody is mixed into the recording.</figcaption></figure></div>
+<div class="facts"><span><b>By</b> KarthikeshJG</span><span><b>Platform</b> Ubuntu 24.04 · WSL 2</span><span><b>Stack</b> ROS 2 Jazzy · Gazebo Harmonic</span><span><b>Lab</b> 90 minutes after setup</span></div>
+<div class="shell"><aside><b>Workshop guide</b><nav></nav></aside><article>
+<section id="setup" data-title="Prepare WSL"><div class="tag">01 &nbsp; / &nbsp; Before class</div><h2>Give every pilot a Linux desktop</h2>
+<p>Start by playing the clip. Pause when the box leaves Santa’s hand. Ask the class which program decides where it lands. The answer connects three parts of the project — a ROS 2 message, a Gazebo plugin and a physics engine.</p>
+<div class="note"><strong>Choose your route.</strong> Windows users start here. Native Ubuntu 24.04 users can <a href="#ros">install ROS 2</a> directly. A configured machine can go straight to <a href="#clone">the flight lab</a>. Use the <a href="#package">package lesson</a> to teach how the repository was built.</div>
+<h3>1. Install Ubuntu 24.04</h3>
+<p>Use a current Windows 11 or a supported Windows 10 build with WSLg, hardware virtualization enabled and an up-to-date graphics driver. Plan for about 15–20 GB of working space. Run the following in <strong>PowerShell as Administrator</strong>.</p>
+<pre data-shell="Windows · PowerShell (Administrator)">wsl --install -d Ubuntu-24.04</pre>
+<p>Restart if prompted. Open Ubuntu, create a Linux username and choose a password. The password field stays blank while you type. If Ubuntu is already present, skip installation and check its version.</p>
+<pre data-shell="Windows · PowerShell">wsl --update
+wsl --list --verbose
+wsl -d Ubuntu-24.04</pre>
+<p>Look for <code>Ubuntu-24.04</code> with version <code>2</code>. The last command enters Linux. Run all Ubuntu commands below in Bash. Keep the workspace in your Linux home folder for faster builds.</p>
+<details><summary>Another drive or an older distribution</summary><p>For a new installation, check <code>wsl --help</code> for <code>--location</code>. To install on K, substitute this for the first install command. Choose a drive and an unused destination on your computer.</p>
+<pre data-shell="Windows · PowerShell">wsl --install Ubuntu-24.04 --location K:\WSL\SantaWorkshop</pre>
+<p>For an existing WSL 1 installation, back up its files before conversion. Follow <a href="https://learn.microsoft.com/en-us/windows/wsl/install">Microsoft’s WSL guide</a>. For GUI support see <a href="https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps">Linux GUI apps on Windows</a>.</p></details>
+<h3>2. Check the operating system and display</h3>
+<pre>source /etc/os-release
+echo "$PRETTY_NAME  $VERSION_CODENAME"
+echo "Display = $DISPLAY"
+df -h ~</pre><p>Expect Ubuntu 24.04, <code>noble</code> and a display value such as <code>:0</code>. Resolve an empty display before opening Gazebo.</p></section>
+<section id="ros" data-title="Install the stack"><div class="tag">02 &nbsp; / &nbsp; Before class</div><h2>Install ROS 2 and Gazebo</h2>
+<p>ROS 2 Jazzy pairs with Gazebo Harmonic. The <a href="https://gazebosim.org/docs/harmonic/ros_installation/">ROS integration packages</a> supply Gazebo and the bridge that translates messages. Blender is optional because the repository includes the exported meshes.</p>
+<h3>1. Enable Ubuntu Universe and the ROS 2 repository</h3>
+<pre>sudo apt update
+sudo apt install -y software-properties-common curl git python3 locales
+sudo add-apt-repository -y universe
+locale charmap</pre>
+<p>Expect <code>UTF-8</code>. If the terminal uses a different encoding, run <code>sudo locale-gen en_US.UTF-8</code> and <code>export LANG=en_US.UTF-8</code>. Add the official ROS source on machines that do not yet have it.</p>
+<pre>v=$(curl -fsSL https://api.github.com/repos/ros-infrastructure/ros-apt-source/releases/latest | python3 -c 'import sys,json; print(json.load(sys.stdin)["tag_name"])')
+curl -fL "https://github.com/ros-infrastructure/ros-apt-source/releases/download/$v/ros2-apt-source_${v}.noble_all.deb" -o /tmp/ros2-source.deb &amp;&amp;
+sudo dpkg -i /tmp/ros2-source.deb
+sudo apt update</pre>
+<h3>2. Install the runtime, bridge and build tools</h3>
+<pre>sudo apt install -y --no-install-recommends \
+  ros-jazzy-ros-base ros-jazzy-ros-gz-sim ros-jazzy-ros-gz-bridge \
+  python3-colcon-common-extensions build-essential cmake \
+  python3-tk pulseaudio-utils mesa-utils libgl1-mesa-dri</pre>
+<h3>3. Verify the toolchain</h3>
+<pre>source /opt/ros/jazzy/setup.bash
+echo "$ROS_DISTRO"
+gz sim --versions
+ros2 pkg prefix ros_gz_bridge
+glxinfo -B | grep -E 'renderer|Accelerated'</pre>
+<div class="note"><strong>Checkpoint.</strong> Look for <code>jazzy</code>, Gazebo Sim <code>8.x</code> and a bridge under <code>/opt/ros/jazzy</code>. A renderer called <code>llvmpipe</code> uses the CPU. See <a href="#fix">graphics help</a> if the scene runs slowly. The classroom build uses the <a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html">official Ubuntu packages</a>.</div></section>
+<section id="clone" data-title="Clone &amp; build"><div class="tag">03 &nbsp; / &nbsp; 10 minutes</div><h2>Clone once, then build with colcon</h2>
+<p>The repository root is one <code>ament_cmake</code> package. Clone it into a workspace under <code>src</code>. Giving the checkout the short name <code>santa_express</code> makes every command below match the folder tree.</p>
+<pre>source /opt/ros/jazzy/setup.bash
+mkdir -p ~/santa_ws/src
+cd ~/santa_ws/src
+git clone https://github.com/KarthikeshJG/christmas-santa-gazebo-simulation-ros2-jazzy-2026.git santa_express
+cd ~/santa_ws
+colcon list</pre>
+<p>Expect <code>santa_express</code> in the list. If you already have the project, use the existing folder. For an offline workshop, unpack the instructor’s archive and copy the folder containing <code>package.xml</code> to <code>~/santa_ws/src/santa_express</code>. The same build steps apply.</p>
+<h3>Build from the workspace root</h3>
+<pre>cd ~/santa_ws
+source /opt/ros/jazzy/setup.bash
+colcon build --packages-select santa_express --cmake-args -DCMAKE_BUILD_TYPE=Release
+source install/setup.bash
+ros2 pkg prefix santa_express
+ros2 pkg executables santa_express</pre>
+<p>Colcon compiles <code>Flight.cc</code> into <code>libFlight.so</code>. CMake installs the world, models, controls and sound. Sourcing the overlay lets ROS find <code>santa_express fly</code>. A successful build ends with one finished package.</p>
+<h3>Check the models before the first flight</h3>
+<pre>cd ~/santa_ws
+python3 src/santa_express/tests/check.py
+share="$(ros2 pkg prefix santa_express)/share/santa_express"
+export GZ_SIM_RESOURCE_PATH="$share/models"
+gz sdf -k "$share/worlds/winter.sdf"</pre>
+<p>The test checks control signs, SDF references, mesh materials and textures. The final command should print <code>Valid.</code></p></section><section id="fly" data-title="Launch &amp; fly"><div class="tag">04 &nbsp; / &nbsp; 10 minutes</div><h2>Fly a first circuit</h2>
+<p>In a fresh Ubuntu terminal, source both environments. These three commands are all you need on the next workshop day.</p>
+<pre>source /opt/ros/jazzy/setup.bash
+source ~/santa_ws/install/setup.bash
+ros2 run santa_express fly</pre>
+<p>Wait for the village and <strong>Santa Express / Flight deck</strong>. Focus the flight deck to pilot. The altitude should settle near 2.65 m. Close the flight deck to stop Gazebo and clear the parcels.</p>
+<div class="split"><figure><img src="media/flight-deck.png" alt="Santa Express control window with altitude, gift count and the updated keyboard layout"><figcaption>The live Python panel. Hold the on-screen buttons or the matching keys.</figcaption></figure>
+<div class="lab" id="practice" tabindex="0"><h3>Practise the keys</h3><p>Click here and use your keyboard. This exercise previews the messages in your browser.</p><div class="keys">
+<button data-key="a"><b>A</b>Turn left</button><button data-key="w"><b>W</b>Forward</button><button data-key="d"><b>D</b>Turn right</button>
+<button data-key="arrowup"><b>↑</b>Climb</button><button data-key="s"><b>S</b>Back</button><button data-key="arrowdown"><b>↓</b>Descend</button>
+<button data-key="h"><b>H</b>Home</button><button data-key="x"><b>X</b>Hover</button><button data-key="t"><b>T</b>Tour</button><button class="wide" data-key=" "><b>Space</b>Wave and give a gift</button></div><output id="readout" aria-live="polite">Hover · zero velocity</output></div></div>
+<ol><li>Hold <kbd>W</kbd> to move forward and <kbd>S</kbd> to back up. Release to brake into a hover.</li><li>Rise above the roofs with <kbd>↑</kbd>. Hold <kbd>A</kbd> to rotate left, then press <kbd>W</kbd> again. The sleigh now follows its new heading. Use <kbd>D</kbd> to turn right.</li><li>Press <kbd>H</kbd> to reset the heading and return to the square. Use <kbd>↓</kbd> to descend. Press <kbd>Space</kbd> once and watch Santa release a gift. Move before dropping another.</li><li>Try <kbd>T</kbd> for the automatic tour, <kbd>X</kbd> to hover, <kbd>F</kbd> to switch camera modes and <kbd>B</kbd> to play the bells.</li></ol>
+<figure><img src="media/rooftops.jpg" loading="lazy" alt="Gazebo follow camera above the village roofs"><figcaption>Watch the road below the team. A turn changes the sleigh’s heading. Forward motion follows that heading.</figcaption></figure>
+<div class="note"><strong>Why does Santa climb on his own?</strong> Manual altitude is limited to 1.65–30 m. Outside the centre strip, where |X| exceeds 1.85 m, the plugin raises the minimum target to 10.5 m. This is a simple rule for the village layout. Scenery has no collision avoidance.</div></section>
+<section id="package" data-title="Create a package"><div class="tag">05 &nbsp; / &nbsp; 15 minutes</div><h2>Build the package from a blank folder</h2>
+<p>This is a parallel exercise for teaching package creation. Keep your working clone in <code>~/santa_ws</code>. In a new terminal use a separate workspace so colcon only sees one package of each name.</p>
+<h3>1. Create the workspace and scaffold</h3>
+<pre>source /opt/ros/jazzy/setup.bash
+mkdir -p ~/santa_lab/src
+cd ~/santa_lab/src
+ros2 pkg create santa_express --build-type ament_cmake --license MIT
+cd santa_express
+mkdir -p models worlds scripts audio tools tests
+ls</pre>
+<p><code>package.xml</code> declares dependencies. <code>CMakeLists.txt</code> defines how to build and install the plugin. The new scaffold has neither Santa nor the controller yet.</p>
+<h3>2. Bring in the parts one at a time</h3>
+<pre>cd ~/santa_lab/src/santa_express
+ref="$HOME/santa_ws/src/santa_express"
+cp -r "$ref/models" "$ref/worlds" "$ref/audio" .
+cp -r "$ref/scripts" "$ref/src" "$ref/tools" "$ref/tests" .
+cp "$ref/package.xml" "$ref/CMakeLists.txt" .
+chmod +x scripts/fly</pre>
+<p>These commands replace the two generated metadata files in the lab with the working definitions. Compare the directory with the reference below. On Linux, capital letters in a filename matter.</p>
+<div class="terminal tree"><div>PACKAGE MAP &nbsp; / &nbsp; source files</div><pre><span>~/santa_ws/</span>
+├── src/
+│   └── <span>santa_express/</span>       ← repository root
+│       ├── package.xml       dependencies
+│       ├── CMakeLists.txt    build and install rules
+│       ├── src/
+│       │   └── Flight.cc     force controller and animation
+│       ├── scripts/
+│       │   ├── fly           launcher and ROS bridge
+│       │   └── panel.py      keyboard and dashboard
+│       ├── <span>models/</span>
+│       │   ├── team/         sleigh, Santa and deer
+│       │   ├── village/      buildings and decorations
+│       │   ├── forest/       trees
+│       │   ├── ground/       roads, snow and flakes
+│       │   └── gifts/        gift0.sdf … gift4.sdf
+│       ├── <span>worlds/</span>
+│       │   ├── winter.sdf    complete scene
+│       │   └── layout.json   editable prop coordinates
+│       ├── audio/bells.wav
+│       ├── tools/layout.py   regenerate placements
+│       ├── tests/            checks and headless flight
+│       └── docs/             article and media (clone only)
+├── build/                    generated by colcon
+├── install/                  package used at runtime
+└── log/                      compiler and build output</pre></div>
+<h3>3. Read the build rules</h3>
+<p>These lines are already in the copied <code>CMakeLists.txt</code>. The target name <code>Flight</code> becomes <code>libFlight.so</code> on Linux. The world references this exact library.</p>
+<pre data-shell="CMake · excerpt">add_library(Flight SHARED src/Flight.cc)
+target_compile_features(Flight PRIVATE cxx_std_17)
+target_link_libraries(Flight PRIVATE gz-sim8::gz-sim8 gz-transport13::core gz-plugin2::register)
+install(TARGETS Flight DESTINATION lib)
+install(DIRECTORY models worlds audio DESTINATION share/${PROJECT_NAME})
+install(FILES scripts/panel.py DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/fly DESTINATION lib/${PROJECT_NAME})</pre>
+<h3>4. Compile the lab version</h3>
+<pre>cd ~/santa_lab
+colcon build --packages-select santa_express
+source install/setup.bash
+ros2 pkg prefix santa_express</pre>
+<p>The path should contain <code>santa_lab</code>. Close any earlier instance before running <code>ros2 run santa_express fly</code>. For the next lesson, return to the original workspace in a fresh terminal.</p></section>
+<section id="models" data-title="Arrange the world"><div class="tag">06 &nbsp; / &nbsp; 20 minutes</div><h2>Place a house on the street</h2>
+<p>Gazebo reads the world from <code>worlds/winter.sdf</code>. A static model named <code>snow</code> owns a link named <code>land</code>. Its visual elements place buildings, trees and lamp posts. Santa, his arm, the deer and falling gifts are separate moving models.</p>
+<h3>1. Trace a mesh to its texture</h3>
+<pre>cd ~/santa_ws/src/santa_express
+ls models/village/cabin.*
+grep '^mtllib' models/village/cabin.obj
+grep '^map_Kd' models/village/cabin.mtl</pre>
+<div class="flow"><div><b>winter.sdf</b>Pose and scale</div><span>→</span><div><b>cabin.obj</b>Triangles</div><span>→</span><div><b>cabin.mtl</b>Materials</div><span>→</span><div><b>cabin.jpg</b>Colour</div></div>
+<p>The launcher adds the installed <code>models/</code> directory to <code>GZ_SIM_RESOURCE_PATH</code>. The URI <code>model://village/cabin.obj</code> then resolves to the village folder. Keep the material and image files beside the OBJ. For a custom Blender mesh, apply scale, use metres and Z up, centre the base on the origin and export OBJ with materials. Use a unique filename stem.</p>
+<h3>2. Explore the actual village layout</h3>
+<p>Pick a building or tree. The map uses the shipped coordinates. Change its position to preview the row you could paste into <code>layout.json</code>. This experiment leaves your files untouched.</p>
+<div class="lab split"><div><svg class="map" viewBox="-42 -40 84 80" role="img" aria-label="Plan view of village buildings and trees with a movable selected prop" id="map"></svg><small>North is up. Houses are gold, trees are green and the selected prop is red.</small></div>
+<div><label for="prop">Village prop</label><select id="prop" style="width:100%;margin:6px 0 16px"></select>
+<label for="x">East / west &nbsp; <span id="xv"></span></label><input id="x" type="range" min="-39" max="39" step=".01">
+<label for="y">North / south &nbsp; <span id="yv"></span></label><input id="y" type="range" min="-36" max="36" step=".01">
+<label for="yaw">Rotation &nbsp; <span id="yawval"></span></label><input id="yaw" type="range" min="-3.142" max="3.142" step=".001">
+<output id="row" style="overflow-wrap:anywhere"></output><button id="restore">Reset prop</button></div></div>
+<h3>3. Edit one placement</h3>
+<p>Each JSON row stores <code>[mesh, x, y, z, scale, yaw]</code>. Positions use metres and yaw uses radians. This exercise moves the snowman one metre north and faces it towards the road. Back up the file first. Stop the live simulation before rebuilding.</p>
+<pre>cd ~/santa_ws/src/santa_express
+cp -n worlds/layout.json worlds/layout.before-class.json
+python3 - &lt;&lt;'PY'
+import json
+from pathlib import Path
+p = Path('worlds/layout.json')
+rows = json.loads(p.read_text())
+snowman = next(r for r in rows if r[0] == 'snowman')
+snowman[2] = 4.25
+snowman[5] = -1.57
+p.write_text(json.dumps(rows, indent=2) + '\n')
+PY
+python3 tools/layout.py</pre>
+<p>The generator rewrites only the numbered <code>prop_</code> visuals. For a new house, add a row such as <code>["cabin", -12, 38, 0, 1, -1.57]</code> in a clear spot. The following SDF illustrates the equivalent visual. The six pose values are X, Y, Z, roll, pitch and yaw.</p>
+<pre data-shell="SDF · inside a link">&lt;visual name="example_cabin"&gt;
+  &lt;pose&gt;-12 38 0 0 0 -1.57&lt;/pose&gt;
+  &lt;geometry&gt;
+    &lt;mesh&gt;
+      &lt;uri&gt;model://village/cabin.obj&lt;/uri&gt;
+      &lt;scale&gt;1 1 1&lt;/scale&gt;
+    &lt;/mesh&gt;
+  &lt;/geometry&gt;
+&lt;/visual&gt;</pre>
+<h3>4. Validate, reinstall and inspect</h3>
+<pre>cd ~/santa_ws
+source /opt/ros/jazzy/setup.bash
+export GZ_SIM_RESOURCE_PATH="$PWD/src/santa_express/models"
+gz sdf -k src/santa_express/worlds/winter.sdf
+colcon build --packages-select santa_express
+source install/setup.bash
+ros2 run santa_express fly</pre>
+<details><summary>Restore the original arrangement</summary><pre>cd ~/santa_ws/src/santa_express
+cp worlds/layout.before-class.json worlds/layout.json
+python3 tools/layout.py
+cd ~/santa_ws
+colcon build --packages-select santa_express</pre></details></section><section id="control" data-title="Control the flight"><div class="tag">07 &nbsp; / &nbsp; 15 minutes</div>
+<h2>Follow a keypress through ROS 2</h2>
+<p>Hold <kbd>W</kbd>. The panel publishes a velocity request. The bridge translates it into a Gazebo message. A C++ system advances the target position, compares it with the simulated body and applies a force. Position feedback updates the altitude display.</p>
+<div class="flow"><div><b>panel.py</b>Twist</div><span>→</span><div><b>ros_gz_bridge</b>Translation</div><span>→</span><div><b>Flight.cc</b>Control law</div><span>→</span><div><b>Gazebo</b>Physics</div></div>
+<table><thead><tr><th>Topic</th><th>ROS message</th><th>Direction and purpose</th></tr></thead><tbody>
+<tr><td><code>/santa/cmd_vel</code></td><td>geometry_msgs/Twist</td><td>Panel → plugin. Body velocity and yaw rate.</td></tr>
+<tr><td><code>/santa/gift</code></td><td>std_msgs/Bool</td><td>Panel → plugin. Start one delivery.</td></tr>
+<tr><td><code>/santa/home</code></td><td>std_msgs/Bool</td><td>Panel → plugin. Reset target and heading.</td></tr>
+<tr><td><code>/santa/tour</code></td><td>std_msgs/Bool</td><td>Panel → plugin. Enable or stop the tour.</td></tr>
+<tr><td><code>/santa/position</code></td><td>geometry_msgs/Vector3</td><td>Plugin → panel. Actual X, Y and Z in metres.</td></tr>
+<tr><td><code>/santa/receipt</code></td><td>std_msgs/Bool</td><td>Plugin → panel. Gazebo confirmed creation.</td></tr></tbody></table>
+<h3>Listen from a second terminal</h3>
+<p>Leave the simulator running. Set the same discovery settings as <code>scripts/fly</code> in each diagnostic terminal. The local discovery setting keeps each student’s ROS graph on their machine.</p>
+<pre>source /opt/ros/jazzy/setup.bash
+source ~/santa_ws/install/setup.bash
+export ROS_DOMAIN_ID=24 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+export GZ_PARTITION=polar_express
+ros2 node list
+ros2 topic list | grep santa
+ros2 topic echo /santa/position --once
+ros2 topic echo /santa/cmd_vel</pre>
+<p>Click the panel and hold <kbd>A</kbd>. Look for <code>angular.z = 1.2</code> and zero lateral velocity. <kbd>D</kbd> produces −1.2 rad/s. Forward speed is 4.6 m/s, and vertical speed is 5 m/s. Press Ctrl+C in the listening terminal to stop the stream.</p>
+<h3>Explain the hover controller</h3>
+<p>At each simulation step, the plugin rotates the requested velocity into world coordinates and integrates it into a position target. At heading zero, forward points along negative world Y. Turning left increases yaw. The body weighs 10 kg. Each axis uses position error and velocity damping, with gravity compensation on Z.</p>
+<pre data-shell="Control law · vector form">error = target − position
+correction = 10 × error − 6 × velocity
+force = 10 kg × (limit_magnitude(correction, 11) + [0, 0, 9.81])</pre>
+<div class="lab"><h3>What force keeps Santa aloft?</h3><p>Try a vertical-only example. Set both sliders to zero, then simulate an upward climb towards a higher target.</p>
+<label for="err">Height error <span id="ev"></span></label><input type="range" min="-2" max="2" step=".05" value="0" id="err">
+<label for="speed">Vertical velocity <span id="vv"></span></label><input type="range" min="-3" max="3" step=".1" value="0" id="speed">
+<output id="force" aria-live="polite"></output><button id="hover">Return to hover</button></div>
+<p>At hover the upward force is 98.1 N. When you release a movement key, the target stops moving and damping slows the sleigh. The command timeout is 0.34 seconds. This is a simplified force controller. The visible team follows the simulated body and heading. Individual rotors, reins and finger joints have no independent dynamics.</p></section>
+<section id="gifts" data-title="Deliver a gift"><div class="tag">08 &nbsp; / &nbsp; 10 minutes</div><h2>Hand the parcel over to physics</h2>
+<div class="split"><figure><img src="media/wave.jpg" loading="lazy" alt="Santa with his gloved hand lifted"><figcaption><strong>Wave.</strong> The forearm pivots at the elbow.</figcaption></figure><figure><img src="media/landing.jpg" loading="lazy" alt="A pink and gold gift resting on the road below the sleigh"><figcaption><strong>Landing.</strong> The parcel has its own collision box.</figcaption></figure></div>
+<p>One press of <kbd>Space</kbd> starts a timed sequence in <code>Flight.cc</code>. The plugin shuffles five colours and prevents an immediate repeat, even when a new batch begins.</p>
+<ol><li><b>0–1.28 s.</b> Santa lifts and swings his forearm. The controller calculates the glove position from the elbow pivot.</li><li><b>1.28–1.84 s.</b> One of the five in-hand models follows the glove. Its colour matches the release model.</li><li><b>At 1.84 s.</b> The in-hand model moves out of view. The plugin calls <code>/world/winter/create</code> with the pose and corresponding <code>models/gifts/gift0.sdf</code> through <code>gift4.sdf</code>.</li><li><b>After release.</b> A 0.5 kg parcel falls under gravity. The counter and bells acknowledge creation. Only the parcels and flat ground collide. The gift starts without the sleigh’s horizontal speed.</li></ol>
+<figure><img loading="lazy" src="media/gifts.png" alt="Five packages in blue, yellow, pink, turquoise and lavender with gold ribbons"><figcaption>Blender close-up of the five wrapping designs. The OBJ, material and SDF files are grouped in <code>models/gifts</code>.</figcaption></figure>
+<h3>Trigger a drop from the terminal</h3>
+<p>Use the second terminal from the previous lesson. Watch the flight deck counter, then find the new object in Gazebo.</p>
+<pre>ros2 topic pub --once /santa/gift std_msgs/msg/Bool '{data: true}'
+sleep 3
+gz model --list | grep Present</pre>
+<p>To see the acknowledgement directly, start <code>ros2 topic echo /santa/receipt --once</code> before pressing Space in the panel. For the landing, replace the example name with the actual model name from the list.</p>
+<pre>gz model -m PresentPink -p</pre>
+<p>On an empty patch of ground, the centre comes to rest around Z = 0.18 m, half the collision box height. Have students predict how stacking two boxes changes that number.</p></section>
+<section id="fix" data-title="Run the workshop"><div class="tag">09 &nbsp; / &nbsp; 10 minutes</div><h2>Rehearse the live demonstration</h2>
+<p>Use <strong>Present</strong> for a larger reading layout or <strong>Print</strong> for a handout. The 90-minute plan assumes installation is complete. Reserve the first ten minutes for the film and the prediction question. The timed chapters cover the remaining 80 minutes.</p>
+<div class="lab check"><h3>Preflight checklist</h3>
+<label><input type="checkbox">Ubuntu opens with graphics support and Jazzy is sourced.</label>
+<label><input type="checkbox">The package builds and the world validates.</label>
+<label><input type="checkbox">W and S move, A and D turn, and the arrows change altitude.</label>
+<label><input type="checkbox">Space releases a gift and H returns to the square.</label>
+<label><input type="checkbox">Students can explain how a velocity request leads to a force.</label>
+<label><input type="checkbox">A changed prop appears after regeneration and rebuilding.</label></div>
+<h3>Run the optional headless test</h3>
+<p>From the workspace root, this script starts a separate server and bridge, commands a climb and yaw, checks the ceiling, and counts six parcels. Allow about a minute. The server uses its own Gazebo partition and ROS domain 87.</p>
+<pre>cd ~/santa_ws
+source /opt/ros/jazzy/setup.bash
+bash src/santa_express/tests/smoke.sh</pre>
+<h3>When something goes wrong</h3>
+<details><summary>GitHub is empty or cloning fails</summary><p>Check the URL and branch with <code>git ls-remote --heads https://github.com/KarthikeshJG/christmas-santa-gazebo-simulation-ros2-jazzy-2026.git</code>. The instructor must publish the package on <code>main</code> first. Until then use the supplied ZIP. Avoid putting a second copy of the same package inside the workspace.</p></details>
+<details><summary>Package or executable not found</summary><p>Run <code>colcon list</code> from the workspace root. Verify there is one <code>santa_express</code>, rebuild and source the correct overlay. Check <code>ros2 pkg prefix santa_express</code>. If the lab workspace appears, open a fresh shell.</p></details>
+<details><summary>Window is black, slow or missing</summary><p>Try a current Windows GPU driver and <code>wsl --update</code> in PowerShell. Verify <code>echo "$DISPLAY"</code> in Ubuntu. For a software-rendering diagnostic, launch with the following override. It can run slowly.</p><pre>LIBGL_ALWAYS_SOFTWARE=1 ros2 run santa_express fly</pre></details>
+<details><summary>Village meshes are missing or edits were ignored</summary><p>Check that the model folder is installed. Run <code>python3 src/santa_express/tests/check.py</code>. After editing layout.json, regenerate the SDF, rebuild and relaunch. The launcher reads installed copies.</p></details>
+<details><summary>Panel waits for Gazebo or keys appear unresponsive</summary><p>Confirm simulation time is advancing. Click the panel to give it keyboard focus. Check the domain and partition in the second terminal. Use <code>ros2 topic info /santa/position</code> and <code>gz topic -l</code>. Close any duplicate instance. For audio, test <code>paplay ~/santa_ws/src/santa_express/audio/bells.wav</code>.</p></details>
+<h3>Take it further</h3><p>Challenge pairs to change one building, show a before-and-after screenshot, then explain why a gift can land while Santa remains at the same altitude. For a blog post, include the video, the folder map and their observations.</p>
+<p class="refs"><a href="https://github.com/KarthikeshJG/christmas-santa-gazebo-simulation-ros2-jazzy-2026">Project on GitHub ↗</a> <a href="https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Creating-Your-First-ROS2-Package.html">ROS package tutorial ↗</a> <a href="https://gazebosim.org/api/sim/8/classgz_1_1sim_1_1Link.html">Gazebo Link API ↗</a></p>
+<small>Artwork adapted from CC0 assets by Grab3D, Mint and Poly Haven. See ASSETS.md in the project for individual sources.</small></section></article></div></main>
+<footer><span>Santa Express &nbsp; / &nbsp; Robotics workshop</span><a href="#top">Back to the film ↑</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+const sections=Array.from(document.querySelectorAll('section'));
+const links=sections.map((s,i)=>{
+ const a=document.createElement('a');a.href='#'+s.id;
+ a.innerHTML='<span>0'+(i+1)+'</span>'+s.dataset.title;
+ document.querySelector('nav').append(a);
+ $('jump').add(new Option(s.dataset.title,s.id));return a;
+});
+$('jump').onchange=()=>location.hash=$('jump').value;
+function sync(){
+ const active=sections.filter(s=>s.getBoundingClientRect().top<150).length-1;
+ links.forEach((a,i)=>a.classList.toggle('active',i===active));
+ $('bar').style.width=scrollY/Math.max(document.documentElement.scrollHeight-innerHeight,1)*100+'%';
+}
+addEventListener('scroll',sync,{passive:true});sync();
+$('present').onclick=()=>{const on=document.body.classList.toggle('present');$('present').textContent=on?'Exit presentation':'Present';sync()};
+document.querySelectorAll('pre:not(.tree pre)').forEach(p=>{
+ const box=document.createElement('div'),head=document.createElement('div'),b=document.createElement('button');
+ box.className='terminal';head.textContent=p.dataset.shell||'Ubuntu · Bash';b.textContent='Copy';b.onclick=async()=>{
+ try{await navigator.clipboard.writeText(p.textContent);b.textContent='Copied'}
+ catch(e){const range=document.createRange();range.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(range);b.textContent=document.execCommand('copy')?'Copied':'Press Ctrl+C'}
+ setTimeout(()=>b.textContent='Copy',1800);
+ };p.before(box);box.append(head,p);head.append(b);
+});
+const cmds={w:'linear.x  +4.6 m/s',s:'linear.x  −4.6 m/s',a:'angular.z  +1.2 rad/s',d:'angular.z  −1.2 rad/s',arrowup:'linear.z  +5 m/s',arrowdown:'linear.z  −5 m/s',' ':'/santa/gift  →  true',t:'/santa/tour  →  true',h:'/santa/home  →  true',x:'Hover · zero velocity'};
+const keys=Array.from(document.querySelectorAll('[data-key]'));
+function practice(k){if(!Object.hasOwn(cmds,k))return;keys.forEach(b=>b.classList.toggle('on',b.dataset.key===k));$('readout').textContent=cmds[k];}
+function stop(){keys.forEach(b=>b.classList.remove('on'));if($('readout').textContent.includes('m/s')||$('readout').textContent.includes('rad/s'))$('readout').textContent='Hover · zero velocity'}
+keys.forEach(b=>{b.onpointerdown=()=>practice(b.dataset.key);b.onclick=()=>{practice(b.dataset.key);setTimeout(stop,950)}});
+$('practice').onkeydown=e=>{const k=e.key.toLowerCase();if(Object.hasOwn(cmds,k)){e.preventDefault();practice(k)}};
+$('practice').onkeyup=stop;$('practice').onfocusout=stop;
+const layout=[["lodge",-9.109757,-33,-0.03,15.380733,-1.433222],["cabin",-26.388001,-33,-0.03,0.913774,-1.749739],["cabin",-9.460019,-26,-0.03,0.881321,-1.701254],["manor",-25.983544,-26,-0.03,2.879587,-1.497262],["manor",-9.145888,-19,-0.03,2.63412,-1.498099],["chalet",-26.208656,-19,-0.03,2.405789,-1.441018],["lodge",-25.859336,-9,-0.03,14.348824,-1.734171],["lodge",-9.486447,-2,-0.03,16.381416,-1.719864],["cabin",-25.84962,-2,-0.03,1.025435,-1.747495],["cabin",-9.136945,5,-0.03,0.951592,-1.412378],["manor",-26.373688,5,-0.03,2.572506,-1.66657],["manor",-9.540954,10,-0.03,2.746961,-1.450448],["chalet",-26.076362,10,-0.03,2.391323,-1.489636],["chalet",-8.715545,19,-0.03,2.640646,-1.635908],["lodge",-25.603422,19,-0.03,15.59334,-1.536606],["lodge",-8.951365,26,-0.03,14.639828,-1.587679],["cabin",-25.647128,26,-0.03,0.982563,-1.629352],["cabin",-8.616463,33,-0.03,1.005912,-1.74422],["manor",-26.411277,33,-0.03,2.557722,-1.755253],["frosted",-36.274187,-30,-0.03,4.416976,0],["spruce",-34.802412,-23,-0.03,5.286664,1],["frosted",-33.496746,-16,-0.03,3.297617,2],["spruce",-31.780634,-9,-0.03,3.650326,3],["frosted",-36.866396,-2,-0.03,4.316818,4],["spruce",-31.414908,5,-0.03,3.883086,5],["frosted",-31.335872,12,-0.03,4.35772,6],["spruce",-31.857427,19,-0.03,3.248601,7],["frosted",-35.49714,26,-0.03,4.888887,8],["spruce",-35.33746,33,-0.03,3.534246,9],["spruce",-14,-23,-0.03,3.4,-23],["spruce",-14,-6,-0.03,3.4,-6],["spruce",-14,7,-0.03,3.4,7],["spruce",-14,24,-0.03,3.4,24],["lantern",-3.54,-22,2.4,0.33,0.34],["lantern",-3.54,-10,2.4,0.33,0.34],["lantern",-3.54,1,2.4,0.33,0.34],["lantern",-3.54,10,2.4,0.33,0.34],["lantern",-3.54,22,2.4,0.33,0.34],["manor",9.174379,-33,-0.03,2.578261,1.383357],["chalet",25.728695,-33,-0.03,2.654736,1.618857],["chalet",8.631155,-26,-0.03,2.716453,1.696453],["lodge",25.735249,-26,-0.03,16.386234,1.480571],["lodge",8.477852,-19,-0.03,15.309363,1.709474],["cabin",26.119635,-19,-0.03,0.961951,1.566104],["cabin",8.740966,-9,-0.03,0.924982,1.533969],["manor",26.056526,-9,-0.03,2.859999,1.40845],["chalet",25.702577,-2,-0.03,2.758112,1.630571],["lodge",25.489232,5,-0.03,15.139901,1.628175],["lodge",9.494356,10,-0.03,14.282145,1.723668],["cabin",26.324835,10,-0.03,0.921789,1.583494],["cabin",9.390511,19,-0.03,0.91647,1.647306],["manor",26.072068,19,-0.03,2.494664,1.484051],["manor",8.89493,26,-0.03,2.522615,1.739454],["chalet",25.700098,26,-0.03,2.469858,1.607724],["chalet",9.033086,33,-0.03,2.505238,1.50446],["lodge",25.995841,33,-0.03,16.262208,1.410805],["frosted",37.384314,-30,-0.03,5.145002,0],["spruce",35.78318,-23,-0.03,4.806703,1],["frosted",33.674643,-16,-0.03,5.206588,2],["spruce",36.196872,-9,-0.03,4.516829,3],["frosted",34.142909,-2,-0.03,3.351699,4],["spruce",35.840498,5,-0.03,4.639464,5],["frosted",31.03571,12,-0.03,3.578093,6],["spruce",34.749837,19,-0.03,3.329673,7],["frosted",31.905503,26,-0.03,3.269887,8],["spruce",31.109528,33,-0.03,3.101569,9],["spruce",14,-23,-0.03,3.4,-23],["spruce",14,-6,-0.03,3.4,-6],["spruce",14,7,-0.03,3.4,7],["spruce",14,24,-0.03,3.4,24],["lantern",3.54,-22,2.4,0.33,0.34],["lantern",3.54,-10,2.4,0.33,0.34],["lantern",3.54,1,2.4,0.33,0.34],["lantern",3.54,10,2.4,0.33,0.34],["lantern",3.54,22,2.4,0.33,0.34],["hall",10,1,-0.03,0.85,1.570796],["tree",4.75,-2.1,-0.03,2.75,0],["sack",4,-3.4,-0.03,1,0],["snowman",4.4,3.25,-0.03,1,-0.6],["oak",-9,-9,-0.03,4.5,0],["oak",-4.8,4,-0.03,3,0]];
+const props=$('prop'),map=$('map');
+const roads=[-19,0,19].map(x=>'<path d="M'+x+' -40v80"/>').join('')+[-14,14].map(y=>'<path d="M-42 '+y+'h84"/>').join('');
+layout.forEach(([n],i)=>{if(n!=='lantern')props.add(new Option((i+1)+'  /  '+n,i))});
+function draw(reset){
+ const i=+props.value,[name,x,y,z,s,r]=layout[i];
+ if(reset){$('x').value=x;$('y').value=y;$('yaw').value=Math.atan2(Math.sin(r),Math.cos(r))}
+ const u=+$('x').value,v=+$('y').value,t=+$('yaw').value;
+ $('xv').textContent=u+' m';$('yv').textContent=v+' m';$('yawval').textContent=t+' rad';
+ $('row').textContent=JSON.stringify([name,u,v,z,s,t]);
+ let art='<g stroke="#b0c2c6" stroke-width="5.8">'+roads+'</g><g stroke="white" stroke-width=".23" stroke-dasharray="1.5">'+roads+'</g>';
+ layout.forEach(([n,a,b,c,d,ang],j)=>{
+ if(i===j||n==='lantern')return;
+ art+=['oak','spruce','frosted','tree'].includes(n)?'<circle fill="#307e65" cx="'+a+'" cy="'+(-b)+'" r="1.6"/>':'<rect width="4" height="4" x="-2" y="-2" rx=".6" fill="#c59043" transform="translate('+a+' '+(-b)+') rotate('+(-ang*57.3)+')"/>';
+ });
+ map.innerHTML=art+'<g transform="translate('+u+' '+(-v)+') rotate('+(-t*57.3)+')"><circle r="3" stroke="white" stroke-width=".55" fill="#ba3536"/><path d="M0 2.3L-1.6 -1.4 0 -.65 1.6 -1.4Z" fill="#fff"/></g>';
+}
+props.value=layout.findIndex(a=>a[0]==='cabin');props.onchange=$('restore').onclick=()=>draw(true);
+['x','y','yaw'].forEach(k=>$(k).oninput=()=>draw(false));draw(true);
+function calc(){
+ const e=+$('err').value,v=+$('speed').value,a=e*10-6*v,lim=Math.min(11,Math.max(-11,a));
+ $('ev').textContent=e.toFixed(2)+' m';$('vv').textContent=v.toFixed(1)+' m/s';
+ $('force').textContent='Correction '+lim.toFixed(2)+' m/s²'+(lim!==a?' (limited)':'')+'  ·  Vertical force '+(10*(lim+9.81)).toFixed(1)+' N';
+}
+$('speed').oninput=$('err').oninput=calc;$('hover').onclick=()=>{$('speed').value=$('err').value=0;calc()};calc();
+</script></body></html>
