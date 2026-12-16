@@ -2,6 +2,13 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Santa Express • A ROS 2 and Gazebo workshop</title>
 <meta name="description" content="Build and fly a Christmas sleigh in Gazebo Harmonic. A hands-on ROS 2 Jazzy workshop with WSL setup, a working package, keyboard teleoperation and gift physics.">
+<meta property="og:title" content="Santa Express · Fly Santa’s sleigh with ROS 2">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://karthikeshjg.github.io/christmas-santa-gazebo-simulation-ros2-jazzy-2026/">
+<meta property="og:description" content="Fly through a snowy Gazebo village and deliver gifts with ROS 2 Jazzy. See the flight video, 12 screenshots and step-by-step workshop.">
+<meta property="og:image" content="https://karthikeshjg.github.io/christmas-santa-gazebo-simulation-ros2-jazzy-2026/media/sleigh.jpg">
+<meta property="og:image:alt" content="Santa and two reindeer above a snowy Gazebo village">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--ink:#142e31;--green:#006756;--red:#b83433;--cream:#faf9f4;--rule:#d8e1dc;--pale:#eaf3ef;--dim:#4e6567;--mono:Consolas,monospace}
 *{box-sizing:border-box}html{scroll-padding-top:83px}body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.65 'Segoe UI',Arial,sans-serif}a{color:var(--green);text-underline-offset:.2em}button,select{font:inherit;color:inherit;cursor:pointer}a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #f0ac42;outline-offset:3px}button{border:0;border-radius:7px}header{position:sticky;z-index:5;top:0;background:#fcfbf7f7;border-bottom:1px solid var(--rule);backdrop-filter:blur(12px)}header div,main,footer{max-width:1210px;padding:0 38px;margin:auto}header div{display:flex;align-items:center;gap:22px;height:65px}header a{text-decoration:none;font-weight:650;font-size:14px}header button{background:none;font-size:14px;color:var(--dim);padding:7px}header .logo{margin-right:auto;display:flex;align-items:center;gap:11px;font-size:19px;font-weight:800;color:var(--ink);letter-spacing:-.7px}#bar{display:block;position:absolute;bottom:-1px;left:0;height:3px;background:#c3423f}
@@ -13,16 +20,70 @@ video,img{width:100%;display:block;border-radius:12px}video{aspect-ratio:16/9;ba
 @media(max-width:980px){.intro{grid-template-columns:1fr;gap:26px;padding:35px 0}.intro figure{max-width:810px}.shell{display:block}.intro h1 br{display:none}aside{display:none}article{max-width:800px;margin:auto}#jump{display:block;max-width:165px;border:1px solid #ccc;background:white;border-radius:6px;font-size:13px;padding:6px}header div,main,footer{padding-inline:22px}header div{gap:8px}}
 @media(max-width:640px){header div,main,footer{padding-inline:16px}header .logo{font-size:16px;gap:7px}header button{display:none}header a:not(.logo){font-size:12px}#jump{max-width:98px}body{font-size:16px}.split{grid-template-columns:1fr}.split figure img{max-width:410px;margin:auto}.flow{display:grid;grid-template-columns:1fr}.flow span{text-align:center;transform:rotate(90deg)}.facts{display:grid;grid-template-columns:1fr 1fr;font-size:13px}.lab{padding:14px}td,th{padding:8px 5px}td,td code{font-size:13px}pre{font-size:13px}.shell{padding-top:28px}.facts span b{display:block}h1{font-size:45px}.intro .skip{margin-left:5px}}
 @media print{header,aside,footer,.terminal button,.intro a,.keys{display:none!important}.shell,.intro,article,main{display:block;margin:0;padding:0}body{background:white;font-size:11pt}.terminal,.terminal div,.tree pre,.tree span{color:black;background:#f5f5f5}pre,.tree pre{white-space:pre-wrap;font-size:9pt}h2,h3{break-after:avoid}figure,.lab,.terminal,tr{break-inside:avoid}video{max-width:65%}section{padding:16px 0}}
+
+/* Simulation gallery */
+#gallery{padding:38px 0 34px;border-bottom:1px solid var(--rule)}
+.gallery-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 19px}
+.gallery-head h2{margin:0;font-size:clamp(32px,3.3vw,43px)}
+#show-all{background:transparent;color:var(--green);border:1px solid #8cb3a6;padding:9px 15px;font-size:14px;font-weight:700}
+#show-all:hover{background:var(--pale)}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.photo{padding:0;display:block;position:relative;overflow:hidden;background:#123239;color:white;text-align:left;aspect-ratio:1.6;border-radius:12px}
+.photo img{width:100%;height:100%;border-radius:0;object-fit:cover;transition:transform .3s}
+.photo:hover img,.photo:focus-visible img{transform:scale(1.045)}
+.photo strong{font-size:17px;position:absolute;bottom:0;left:0;width:100%;line-height:1.25;padding:46px 16px 15px;background:linear-gradient(transparent,#031c24d9);text-shadow:0 1px 3px #0006}
+.photo i{position:absolute;right:12px;top:12px;background:#102b31c9;width:29px;height:29px;display:grid;place-content:center;border-radius:50%;font:18px/1 'Segoe UI',sans-serif}
+.photos:not(.open) .photo:nth-child(n+4){display:none}
+.photo:last-child img{object-fit:contain}
+#viewer{width:min(1140px,95vw);max-width:95vw;max-height:94dvh;box-sizing:border-box;background:#0f282e;color:#f4faf6;border:0;border-radius:14px;padding:0}
+#viewer::backdrop{background:#05161bef;backdrop-filter:blur(4px)}
+#viewer img{width:100%;height:min(64dvh,760px);object-fit:contain;border-radius:0;touch-action:pan-y pinch-zoom;background:#091c22}
+.vtop,.vbottom,.arrows{display:flex;align-items:center;gap:10px}
+.vtop,.vbottom{justify-content:space-between;padding:13px 21px}
+.vtop span{font:600 13px var(--mono);letter-spacing:.06em;color:#a7e0d1}
+#viewer button{background:#29474d;color:white;width:42px;height:42px;line-height:1;font-size:21px;border-radius:50%}
+#viewer button:hover{background:#127969}
+#viewer h3{margin:0;color:white;font-size:21px}
+#viewer p{margin:4px 0;color:#d0e6e0;font-size:15px;line-height:1.45;max-width:760px}
+.vbottom{padding-block:17px 20px}
+.explore{padding:0;width:100%;background:transparent;display:block;cursor:zoom-in}
+body:has(#viewer[open]){overflow:hidden}
+@media(max-width:760px){.photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo:first-child{grid-column:1/-1;aspect-ratio:1.84}.photo:not(:first-child){aspect-ratio:1.12}.photo strong{font-size:14px;padding:32px 10px 10px}.gallery-head{flex-wrap:wrap}.gallery-head h2{font-size:30px}.photo i{right:8px;top:8px;width:24px;height:24px;font-size:14px}#show-all{font-size:13px;padding:6px 10px}.photos.open .photo:last-child{grid-column:1/-1;aspect-ratio:1.85}.vbottom{align-items:start;flex-direction:column}.vtop,.vbottom{padding:10px 14px}.arrows{width:100%;justify-content:space-between}#viewer img{height:min(49dvh,76vw)}#viewer h3{font-size:18px}#viewer p{font-size:14px}.vtop span{font-size:11px}}
+@media print{#gallery,#viewer,.gallery-link{display:none!important}}
+@media(max-width:530px){.gallery-link{display:none}}
 </style></head><body id="top">
 <header><div><a class="logo" href="#top"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#006756"/><path fill="#fff8de" d="M16 4 9 14h4l-6 7h8v5h2v-5h8l-6-7h4z"/><circle cx="25" cy="7" r="3" fill="#ffac75"/></svg>Santa Express</a>
-<select id="jump" aria-label="Go to chapter"><option value="top">Chapters</option></select><button id="present">Present</button><button onclick="print()">Print</button><a href="https://github.com/KarthikeshJG/christmas-santa-gazebo-simulation-ros2-jazzy-2026">GitHub ↗</a></div><i id="bar"></i></header>
+<select id="jump" aria-label="Go to chapter"><option value="top">Chapters</option><option value="gallery">Flight gallery</option></select><a class="gallery-link" href="#gallery">Gallery</a><button id="present">Present</button><button onclick="print()">Print</button><a href="https://github.com/KarthikeshJG/christmas-santa-gazebo-simulation-ros2-jazzy-2026">GitHub ↗</a></div><i id="bar"></i></header>
 <main>
 <div class="intro"><div><div class="tag">Robotics workshop &nbsp; / &nbsp; 2026</div>
 <h1>Fly Santa’s sleigh <br><em>with ROS 2</em></h1>
 <p>Turn a keypress into a flight command, steer through a snowy village and watch Gazebo take over when Santa lets go of a gift.</p>
 <a class="btn" href="#setup">Start the workshop ↓</a><a class="skip" href="#clone">Skip to cloning</a></div>
-<figure><video id="film" controls playsinline preload="metadata" poster="media/poster.jpg" src="media/flight.mp4" aria-label="Gazebo demo showing a gift delivery and a flight above the roofs"></video><figcaption><strong>00:24 &nbsp; / &nbsp; Gazebo recording</strong> &nbsp; Santa waves, releases a gift and climbs above the village. The bell melody is mixed into the recording.</figcaption></figure></div>
+<figure><video id="film" controls playsinline preload="metadata" poster="media/sleigh.jpg" src="media/flight.mp4" aria-label="Gazebo demo showing a gift delivery and a flight above the roofs"></video><figcaption><strong>00:24 &nbsp; / &nbsp; Gazebo recording</strong> &nbsp; Santa waves, releases a gift and climbs above the village. The bell melody is mixed into the recording.</figcaption></figure></div>
 <div class="facts"><span><b>By</b> KarthikeshJG</span><span><b>Platform</b> Ubuntu 24.04 · WSL 2</span><span><b>Stack</b> ROS 2 Jazzy · Gazebo Harmonic</span><span><b>Lab</b> 90 minutes after setup</span></div>
+<div id="gallery" role="region" aria-labelledby="gallery-title">
+<div class="tag">Flight gallery &nbsp; / &nbsp; Gazebo Harmonic</div>
+<div class="gallery-head"><h2 id="gallery-title">A flight through the village</h2><button id="show-all" aria-expanded="false" aria-controls="gallery-grid">All 12 photos +</button></div>
+<div id="gallery-grid" class="photos">
+<button type="button" class="photo" aria-label="Enlarge Across the rooftops" aria-haspopup="dialog"><img src="media/sleigh.jpg" alt="Santa and the two reindeer pass a snow-covered chimney on the return leg of the tour."><strong>Across the rooftops</strong><i aria-hidden="true">↗</i></button>
+<button type="button" class="photo" aria-label="Enlarge A gift in hand" aria-haspopup="dialog"><img src="media/handoff.jpg" alt="The lavender box follows the glove. At 1.84 seconds Gazebo creates a matching parcel at the release point."><strong>A gift in hand</strong><i aria-hidden="true">↗</i></button>
+<button type="button" class="photo" aria-label="Enlarge Above the crossing" aria-haspopup="dialog"><img src="media/overhead.jpg" alt="At 12.5 metres the street plan comes into view. Look for the parcel beside the yellow centre line."><strong>Above the crossing</strong><i aria-hidden="true">↗</i></button>
+<button type="button" class="photo" aria-label="Enlarge Leading the sleigh" aria-haspopup="dialog"><img loading="lazy" src="media/formation.jpg" alt="From ahead of the team, you can see the two reindeer at different points in their stride."><strong>Leading the sleigh</strong><i aria-hidden="true">↗</i></button>
+<button type="button" class="photo" aria-label="Enlarge From Santa’s seat" aria-haspopup="dialog"><img loading="lazy" src="media/pilot-view.jpg" alt="Look between the reins towards the crosswalk and the lamp posts lining the boulevard."><strong>From Santa’s seat</strong><i aria-hidden="true">↗</i></button>
+<button type="button" class="photo" aria-label="Enlarge A wave over the square" aria-haspopup="dialog"><img loading="lazy" src="media/greeting.jpg" alt="Santa lifts his glove before the gift appears. The forearm turns around a pivot at the elbow."><strong>A wave over the square</strong><i aria-hidden="true">↗</i></button>
+<button type="button" class="photo" aria-label="Enlarge Touchdown" aria-haspopup="dialog"><img loading="lazy" src="media/landed.jpg" alt="The box has landed on the road. Its centre comes to rest about 18 centimetres above the surface."><strong>Touchdown</strong><i aria-hidden="true">↗</i></button>
+<button type="button" class="photo" aria-label="Enlarge The village from above" aria-haspopup="dialog"><img loading="lazy" src="media/town-plan.jpg" alt="Three long roads and two cross streets frame the houses. The decorated tree marks the village square."><strong>The village from above</strong><i aria-hidden="true">↗</i></button>
+<button type="button" class="photo" aria-label="Enlarge Bells and antlers" aria-haspopup="dialog"><img loading="lazy" src="media/harness.jpg" alt="A street-level view of the red harnesses, gold bells and carved sleigh."><strong>Bells and antlers</strong><i aria-hidden="true">↗</i></button>
+<button type="button" class="photo" aria-label="Enlarge High over the houses" aria-haspopup="dialog"><img loading="lazy" src="media/profile.jpg" alt="The sleigh climbs above the roofline on the village tour. The runners and reins are easiest to see in profile."><strong>High over the houses</strong><i aria-hidden="true">↗</i></button>
+<button type="button" class="photo" aria-label="Enlarge Inside Gazebo" aria-haspopup="dialog"><img loading="lazy" src="media/gazebo-tools.png" alt="The Entity Tree lists the flight body, Santa, the animated arm and five in-hand models. Select an entity to inspect its properties."><strong>Inside Gazebo</strong><i aria-hidden="true">↗</i></button>
+<button type="button" class="photo" aria-label="Enlarge The flight deck" aria-haspopup="dialog"><img loading="lazy" src="media/panel-live.png" alt="The panel shows 6.4 metres of altitude and one confirmed gift. The counter updates when Gazebo creates the parcel."><strong>The flight deck</strong><i aria-hidden="true">↗</i></button>
+</div>
+<dialog id="viewer" aria-labelledby="photo-title" aria-describedby="photo-caption">
+<div class="vtop"><span id="photo-no"></span><button id="dismiss" aria-label="Close photo" autofocus>×</button></div>
+<img id="large-photo" alt="">
+<div class="vbottom"><div aria-live="polite"><h3 id="photo-title"></h3><p id="photo-caption"></p></div>
+<div class="arrows"><button id="previous" aria-label="Previous photo">←</button><button id="next" aria-label="Next photo">→</button></div></div>
+</dialog></div>
 <div class="shell"><aside><b>Workshop guide</b><nav></nav></aside><article>
 <section id="setup" data-title="Prepare WSL"><div class="tag">01 &nbsp; / &nbsp; Before class</div><h2>Give every pilot a Linux desktop</h2>
 <p>Start by playing the clip. Pause when the box leaves Santa’s hand. Ask the class which program decides where it lands. The answer connects three parts of the project — a ROS 2 message, a Gazebo plugin and a physics engine.</p>
@@ -96,6 +157,7 @@ gz sdf -k "$share/worlds/winter.sdf"</pre>
 source ~/santa_ws/install/setup.bash
 ros2 run santa_express fly</pre>
 <p>Wait for the village and <strong>Santa Express / Flight deck</strong>. Focus the flight deck to pilot. The altitude should settle near 2.65 m. Close the flight deck to stop Gazebo and clear the parcels.</p>
+<figure><button class="explore" data-open-photo="10" aria-label="Enlarge the Gazebo interface"><img loading="lazy" src="media/gazebo-tools.png" alt="Gazebo with the simulation controls at the lower left and the Entity Tree on the right"></button><figcaption><strong>Find your bearings.</strong> Use the lower-left controls to pause and resume. On the right, the Entity Tree lists <code>FlightCore</code>, <code>Santa</code>, <code>Wave</code> and the five gift models. Select an entity to see its properties above.</figcaption></figure>
 <div class="split"><figure><img src="media/flight-deck.png" alt="Santa Express control window with altitude, gift count and the updated keyboard layout"><figcaption>The live Python panel. Hold the on-screen buttons or the matching keys.</figcaption></figure>
 <div class="lab" id="practice" tabindex="0"><h3>Practise the keys</h3><p>Click here and use your keyboard. This exercise previews the messages in your browser.</p><div class="keys">
 <button data-key="a"><b>A</b>Turn left</button><button data-key="w"><b>W</b>Forward</button><button data-key="d"><b>D</b>Turn right</button>
@@ -174,6 +236,7 @@ grep '^map_Kd' models/village/cabin.mtl</pre>
 <div class="flow"><div><b>winter.sdf</b>Pose and scale</div><span>→</span><div><b>cabin.obj</b>Triangles</div><span>→</span><div><b>cabin.mtl</b>Materials</div><span>→</span><div><b>cabin.jpg</b>Colour</div></div>
 <p>The launcher adds the installed <code>models/</code> directory to <code>GZ_SIM_RESOURCE_PATH</code>. The URI <code>model://village/cabin.obj</code> then resolves to the village folder. Keep the material and image files beside the OBJ. For a custom Blender mesh, apply scale, use metres and Z up, centre the base on the origin and export OBJ with materials. Use a unique filename stem.</p>
 <h3>2. Explore the actual village layout</h3>
+<figure><button class="explore" data-open-photo="7" aria-label="Enlarge the street plan"><img loading="lazy" src="media/town-plan.jpg" alt="An aerial Gazebo view of cottages, crosswalks and the central Christmas tree"></button><figcaption><strong>Find the square.</strong> Locate the tree beside the largest building, then find the same landmarks on the plan below. The camera looks diagonally across the streets.</figcaption></figure>
 <p>Pick a building or tree. The map uses the shipped coordinates. Change its position to preview the row you could paste into <code>layout.json</code>. This experiment leaves your files untouched.</p>
 <div class="lab split"><div><svg class="map" viewBox="-42 -40 84 80" role="img" aria-label="Plan view of village buildings and trees with a movable selected prop" id="map"></svg><small>North is up. Houses are gold, trees are green and the selected prop is red.</small></div>
 <div><label for="prop">Village prop</label><select id="prop" style="width:100%;margin:6px 0 16px"></select>
@@ -229,6 +292,8 @@ colcon build --packages-select santa_express</pre></details></section><section i
 <tr><td><code>/santa/tour</code></td><td>std_msgs/Bool</td><td>Panel → plugin. Enable or stop the tour.</td></tr>
 <tr><td><code>/santa/position</code></td><td>geometry_msgs/Vector3</td><td>Plugin → panel. Actual X, Y and Z in metres.</td></tr>
 <tr><td><code>/santa/receipt</code></td><td>std_msgs/Bool</td><td>Plugin → panel. Gazebo confirmed creation.</td></tr></tbody></table>
+<div class="split"><figure><button class="explore" data-open-photo="11" aria-label="Enlarge the flight deck"><img loading="lazy" src="media/panel-live.png" alt="Flight deck showing 6.4 metres altitude and one released parcel"></button><figcaption>The altitude comes from <code>/santa/position</code>. The gift count comes from <code>/santa/receipt</code>.</figcaption></figure>
+<figure><button class="explore" data-open-photo="4" aria-label="Enlarge the view from the sleigh"><img loading="lazy" src="media/pilot-view.jpg" alt="Looking forward between the reindeer along the main street"></button><figcaption>Imagine looking between the reins. Pressing W moves Santa along that heading.</figcaption></figure></div>
 <h3>Listen from a second terminal</h3>
 <p>Leave the simulator running. Set the same discovery settings as <code>scripts/fly</code> in each diagnostic terminal. The local discovery setting keeps each student’s ROS graph on their machine.</p>
 <pre>source /opt/ros/jazzy/setup.bash
@@ -251,7 +316,8 @@ force = 10 kg × (limit_magnitude(correction, 11) + [0, 0, 9.81])</pre>
 <output id="force" aria-live="polite"></output><button id="hover">Return to hover</button></div>
 <p>At hover the upward force is 98.1 N. When you release a movement key, the target stops moving and damping slows the sleigh. The command timeout is 0.34 seconds. This is a simplified force controller. The visible team follows the simulated body and heading. Individual rotors, reins and finger joints have no independent dynamics.</p></section>
 <section id="gifts" data-title="Deliver a gift"><div class="tag">08 &nbsp; / &nbsp; 10 minutes</div><h2>Hand the parcel over to physics</h2>
-<div class="split"><figure><img src="media/wave.jpg" loading="lazy" alt="Santa with his gloved hand lifted"><figcaption><strong>Wave.</strong> The forearm pivots at the elbow.</figcaption></figure><figure><img src="media/landing.jpg" loading="lazy" alt="A pink and gold gift resting on the road below the sleigh"><figcaption><strong>Landing.</strong> The parcel has its own collision box.</figcaption></figure></div>
+<div class="split"><figure><img src="media/greeting.jpg" loading="lazy" alt="Santa with his gloved hand lifted"><figcaption><strong>Wave.</strong> The forearm pivots at the elbow.</figcaption></figure><figure><img src="media/landed.jpg" loading="lazy" alt="A lavender and gold gift resting on the road below the sleigh"><figcaption><strong>Landing.</strong> The parcel has its own collision box.</figcaption></figure></div>
+<figure><button class="explore" data-open-photo="1" aria-label="Enlarge the handoff"><img loading="lazy" src="media/handoff.jpg" alt="Santa holding the gift above the road just before release"></button><figcaption><strong>Catch the handoff.</strong> Watch the lavender box in Santa’s glove. The same colour appears on the physical parcel that drops to the road.</figcaption></figure>
 <p>One press of <kbd>Space</kbd> starts a timed sequence in <code>Flight.cc</code>. The plugin shuffles five colours and prevents an immediate repeat, even when a new batch begins.</p>
 <ol><li><b>0–1.28 s.</b> Santa lifts and swings his forearm. The controller calculates the glove position from the elbow pivot.</li><li><b>1.28–1.84 s.</b> One of the five in-hand models follows the glove. Its colour matches the release model.</li><li><b>At 1.84 s.</b> The in-hand model moves out of view. The plugin calls <code>/world/winter/create</code> with the pose and corresponding <code>models/gifts/gift0.sdf</code> through <code>gift4.sdf</code>.</li><li><b>After release.</b> A 0.5 kg parcel falls under gravity. The counter and bells acknowledge creation. Only the parcels and flat ground collide. The gift starts without the sleigh’s horizontal speed.</li></ol>
 <figure><img loading="lazy" src="media/gifts.png" alt="Five packages in blue, yellow, pink, turquoise and lavender with gold ribbons"><figcaption>Blender close-up of the five wrapping designs. The OBJ, material and SDF files are grouped in <code>models/gifts</code>.</figcaption></figure>
@@ -344,4 +410,42 @@ function calc(){
  $('force').textContent='Correction '+lim.toFixed(2)+' m/s²'+(lim!==a?' (limited)':'')+'  ·  Vertical force '+(10*(lim+9.81)).toFixed(1)+' N';
 }
 $('speed').oninput=$('err').oninput=calc;$('hover').onclick=()=>{$('speed').value=$('err').value=0;calc()};calc();
+
+const photos=Array.from(document.querySelectorAll('.photo'));
+const viewer=$('viewer'), large=$('large-photo'), more=$('show-all');
+let index=0, startPoint;
+function displayPhoto(n){
+ index=(n+photos.length)%photos.length;
+ const selected=photos[index], img=selected.querySelector('img');
+ large.src=img.src;
+ large.alt=img.alt;
+ $('photo-title').textContent=selected.querySelector('strong').textContent;
+ $('photo-caption').textContent=img.alt;
+ $('photo-no').textContent='GAZEBO    /    '+String(index+1).padStart(2,'0')+' OF '+photos.length;
+}
+function openPhoto(n){
+ displayPhoto(n);
+ if(!viewer.open)viewer.showModal();
+}
+more.onclick=()=>{
+ const expanded=$('gallery-grid').classList.toggle('open');
+ more.setAttribute('aria-expanded',String(expanded));
+ more.textContent=expanded?'Show fewer':'All '+photos.length+' photos +';
+};
+photos.forEach((item,n)=>item.onclick=()=>openPhoto(n));
+document.querySelectorAll('[data-open-photo]').forEach(b=>b.onclick=()=>openPhoto(+b.dataset.openPhoto));
+$('previous').onclick=()=>displayPhoto(index-1);
+$('next').onclick=()=>displayPhoto(index+1);
+$('dismiss').onclick=()=>viewer.close();
+viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});
+viewer.addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();displayPhoto(index+(e.key==='ArrowRight'?1:-1))}
+});
+large.addEventListener('touchstart',e=>{startPoint=e.touches.length===1?e.touches[0]:null},{passive:true});
+large.addEventListener('touchend',e=>{
+ if(!startPoint)return;
+ const dx=e.changedTouches[0].clientX-startPoint.clientX,dy=e.changedTouches[0].clientY-startPoint.clientY;
+ if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy))displayPhoto(index+(dx<0?1:-1));
+ startPoint=null;
+},{passive:true});
 </script></body></html>
