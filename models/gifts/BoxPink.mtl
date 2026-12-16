@@ -1,0 +1,24 @@
+newmtl BoxPinkWrap
+Ka 1.0 0.21 0.62
+Kd 1.0 0.21 0.62
+Ks 0.17 0.17 0.17
+Ke 0.32 0.067 0.198
+Ns 86
+illum 2
+
+newmtl BoxPinkSatin
+Ka 1.0 0.59 0.045
+Kd 1.0 0.59 0.045
+Ks 0.84 0.84 0.84
+Ke 0.21 0.124 0.009
+Ns 86
+illum 2
+
+newmtl BoxPinkFoil
+Ka 1.0 0.89 0.39
+Kd 1.0 0.89 0.39
+Ks 0.97 0.97 0.97
+Ke 0.3 0.267 0.117
+Ns 86
+illum 2
+

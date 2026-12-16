@@ -1,0 +1,10 @@
+newmtl asphalt
+Ka 0.7 0.7 0.7
+Kd 0.96 0.96 0.96
+map_Kd asphalt.jpg
+newmtl butter
+Ka 0.7 0.5 0.12
+Kd 0.94 0.63 0.14
+newmtl white
+Ka 1 1 1
+Kd 1 1 1

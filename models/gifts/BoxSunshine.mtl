@@ -1,0 +1,24 @@
+newmtl BoxSunshineWrap
+Ka 1.0 0.89 0.075
+Kd 1.0 0.89 0.075
+Ks 0.17 0.17 0.17
+Ke 0.32 0.285 0.024
+Ns 86
+illum 2
+
+newmtl BoxSunshineSatin
+Ka 1.0 0.59 0.045
+Kd 1.0 0.59 0.045
+Ks 0.84 0.84 0.84
+Ke 0.21 0.124 0.009
+Ns 86
+illum 2
+
+newmtl BoxSunshineFoil
+Ka 1.0 0.89 0.39
+Kd 1.0 0.89 0.39
+Ks 0.97 0.97 0.97
+Ke 0.3 0.267 0.117
+Ns 86
+illum 2
+

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -eo pipefail
+export GZ_PARTITION="${GZ_PARTITION:-polar_express}" ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-24}" ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+prefix=$(ros2 pkg prefix santa_express)
+dir="$prefix/share/santa_express"
+export GZ_SIM_RESOURCE_PATH="$dir/models:${GZ_SIM_RESOURCE_PATH:-}"
+export GZ_SIM_SYSTEM_PLUGIN_PATH="$prefix/lib:${GZ_SIM_SYSTEM_PLUGIN_PATH:-}"
+export SANTA_GIFT="$dir/models/gifts/gift"
+cleanup() {
+  rm -f "$gui"
+  kill -TERM -- "-$sim" "-$bridge" 2>/dev/null || true
+}
+setsid ros2 run ros_gz_bridge parameter_bridge '/santa/position@geometry_msgs/msg/Vector3[gz.msgs.Vector3d' '/santa/receipt@std_msgs/msg/Bool[gz.msgs.Boolean' '/santa/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist' '/santa/tour@std_msgs/msg/Bool]gz.msgs.Boolean' '/santa/home@std_msgs/msg/Bool]gz.msgs.Boolean' '/santa/gift@std_msgs/msg/Bool]gz.msgs.Boolean' &
+bridge=$!
+if [[ -e /dev/dxg && -f /usr/lib/wsl/lib/libd3d12.so && -z "${LIBGL_ALWAYS_SOFTWARE:-}" ]]; then
+  export GALLIUM_DRIVER="${GALLIUM_DRIVER:-d3d12}"
+  if [[ -f /usr/lib/wsl/lib/libcuda.so.1 ]]; then
+    export MESA_D3D12_DEFAULT_ADAPTER_NAME="${MESA_D3D12_DEFAULT_ADAPTER_NAME:-NVIDIA}"
+  fi
+fi
+export QT_QPA_PLATFORM=xcb
+gui=$(mktemp --suffix=.config)
+sed -e 's/show_again="true"/show_again="false"/' -e 's/<width>1000/<width>1150/' -e 's/<height>845/<height>720/' -e 's/-6 0 6 0 0.5 0/-5.8 -4.45 3.9 0 0.18 0.52/' -e 's/>Light</>Dark</' -e 's/0.4 0.4 0.4/.77 .78 .94/' -e 's/0.8 0.8 0.8/.065 .126 .26/' /opt/ros/jazzy/opt/gz_sim_vendor/share/gz/gz-sim8/gui/gui.config > "$gui"
+if [[ "${SANTA_FILM:-0}" == 1 ]]; then
+  sed -i '/<plugin filename="Shapes"/,$d;s/<width>1150/<width>1280/;s/<height>720/<height>810/' "$gui"
+fi
+setsid gz sim -r --gui-config "$gui" "$dir/worlds/winter.sdf" &
+sim=$!
+trap cleanup EXIT
+python3 "$dir/panel.py"

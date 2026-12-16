@@ -1,0 +1,1611 @@
+<sdf version="1.9">
+  <world name="winter">
+    <physics name="gravity_step" type="ignored">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+    <gravity>0 0 -9.81</gravity>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics" />
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands" />
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster" />
+    <scene>
+      <ambient>.54 .60 .78 1</ambient>
+      <background>.06 .13 .28 1</background>
+      <shadows>true</shadows>
+      <grid>false</grid>
+      <fog>
+        <type>linear</type>
+        <color>.065 .126 .26 1</color>
+        <start>35</start>
+        <end>83</end>
+      </fog>
+    </scene>
+    <light name="moon" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <diffuse>0.85 0.79 0.72 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>0.4 0.5 -1</direction>
+    </light>
+    <model name="snow">
+      <static>true</static>
+      <link name="land">
+        <collision name="floor">
+          <pose>0 0 -0.12 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>65 65 0.24</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="fieldLit1">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://ground/fieldLit.obj</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="roads2">
+          <pose>0 0 0.003 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://ground/roads.obj</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="pole36">
+          <pose>-3.54 -22 1.21 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>.047</radius>
+              <length>2.45</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>.055 .07 .095 1</ambient>
+            <diffuse>.055 .07 .095 1</diffuse>
+          </material>
+        </visual>
+        <visual name="flame38">
+          <pose>-3.54 -22 2.65 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.131</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>1 .64 .23 1</ambient>
+            <diffuse>1 .64 .23 1</diffuse>
+            <emissive>1 .64 .23 1</emissive>
+          </material>
+        </visual>
+        <visual name="pole39">
+          <pose>-3.54 -10 1.21 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>.047</radius>
+              <length>2.45</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>.055 .07 .095 1</ambient>
+            <diffuse>.055 .07 .095 1</diffuse>
+          </material>
+        </visual>
+        <visual name="flame41">
+          <pose>-3.54 -10 2.65 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.131</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>1 .64 .23 1</ambient>
+            <diffuse>1 .64 .23 1</diffuse>
+            <emissive>1 .64 .23 1</emissive>
+          </material>
+        </visual>
+        <visual name="pole42">
+          <pose>-3.54 1 1.21 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>.047</radius>
+              <length>2.45</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>.055 .07 .095 1</ambient>
+            <diffuse>.055 .07 .095 1</diffuse>
+          </material>
+        </visual>
+        <visual name="flame44">
+          <pose>-3.54 1 2.65 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.131</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>1 .64 .23 1</ambient>
+            <diffuse>1 .64 .23 1</diffuse>
+            <emissive>1 .64 .23 1</emissive>
+          </material>
+        </visual>
+        <visual name="pole45">
+          <pose>-3.54 10 1.21 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>.047</radius>
+              <length>2.45</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>.055 .07 .095 1</ambient>
+            <diffuse>.055 .07 .095 1</diffuse>
+          </material>
+        </visual>
+        <visual name="flame47">
+          <pose>-3.54 10 2.65 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.131</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>1 .64 .23 1</ambient>
+            <diffuse>1 .64 .23 1</diffuse>
+            <emissive>1 .64 .23 1</emissive>
+          </material>
+        </visual>
+        <visual name="pole48">
+          <pose>-3.54 22 1.21 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>.047</radius>
+              <length>2.45</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>.055 .07 .095 1</ambient>
+            <diffuse>.055 .07 .095 1</diffuse>
+          </material>
+        </visual>
+        <visual name="flame50">
+          <pose>-3.54 22 2.65 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.131</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>1 .64 .23 1</ambient>
+            <diffuse>1 .64 .23 1</diffuse>
+            <emissive>1 .64 .23 1</emissive>
+          </material>
+        </visual>
+        <visual name="pole83">
+          <pose>3.54 -22 1.21 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>.047</radius>
+              <length>2.45</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>.055 .07 .095 1</ambient>
+            <diffuse>.055 .07 .095 1</diffuse>
+          </material>
+        </visual>
+        <visual name="flame85">
+          <pose>3.54 -22 2.65 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.131</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>1 .64 .23 1</ambient>
+            <diffuse>1 .64 .23 1</diffuse>
+            <emissive>1 .64 .23 1</emissive>
+          </material>
+        </visual>
+        <visual name="pole86">
+          <pose>3.54 -10 1.21 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>.047</radius>
+              <length>2.45</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>.055 .07 .095 1</ambient>
+            <diffuse>.055 .07 .095 1</diffuse>
+          </material>
+        </visual>
+        <visual name="flame88">
+          <pose>3.54 -10 2.65 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.131</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>1 .64 .23 1</ambient>
+            <diffuse>1 .64 .23 1</diffuse>
+            <emissive>1 .64 .23 1</emissive>
+          </material>
+        </visual>
+        <visual name="pole89">
+          <pose>3.54 1 1.21 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>.047</radius>
+              <length>2.45</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>.055 .07 .095 1</ambient>
+            <diffuse>.055 .07 .095 1</diffuse>
+          </material>
+        </visual>
+        <visual name="flame91">
+          <pose>3.54 1 2.65 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.131</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>1 .64 .23 1</ambient>
+            <diffuse>1 .64 .23 1</diffuse>
+            <emissive>1 .64 .23 1</emissive>
+          </material>
+        </visual>
+        <visual name="pole92">
+          <pose>3.54 10 1.21 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>.047</radius>
+              <length>2.45</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>.055 .07 .095 1</ambient>
+            <diffuse>.055 .07 .095 1</diffuse>
+          </material>
+        </visual>
+        <visual name="flame94">
+          <pose>3.54 10 2.65 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.131</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>1 .64 .23 1</ambient>
+            <diffuse>1 .64 .23 1</diffuse>
+            <emissive>1 .64 .23 1</emissive>
+          </material>
+        </visual>
+        <visual name="pole95">
+          <pose>3.54 22 1.21 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>.047</radius>
+              <length>2.45</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>.055 .07 .095 1</ambient>
+            <diffuse>.055 .07 .095 1</diffuse>
+          </material>
+        </visual>
+        <visual name="flame97">
+          <pose>3.54 22 2.65 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.131</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>1 .64 .23 1</ambient>
+            <diffuse>1 .64 .23 1</diffuse>
+            <emissive>1 .64 .23 1</emissive>
+          </material>
+        </visual>
+        <visual name="BoxAzure104">
+          <pose>3.36 -1.12 0.18 0 0 0.0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://gifts/BoxAzure.obj</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="BoxSunshine105">
+          <pose>3.55 -1.6800000000000002 0.18 0 0 0.29</pose>
+          <geometry>
+            <mesh>
+              <uri>model://gifts/BoxSunshine.obj</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="BoxPink106">
+          <pose>3.7399999999999998 -2.24 0.18 0 0 0.58</pose>
+          <geometry>
+            <mesh>
+              <uri>model://gifts/BoxPink.obj</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="BoxLagoon107">
+          <pose>3.9299999999999997 -2.8000000000000003 0.18 0 0 0.8699999999999999</pose>
+          <geometry>
+            <mesh>
+              <uri>model://gifts/BoxLagoon.obj</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="BoxLilac108">
+          <pose>4.12 -3.3600000000000003 0.18 0 0 1.16</pose>
+          <geometry>
+            <mesh>
+              <uri>model://gifts/BoxLilac.obj</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_000">
+          <pose>-9.109757 -33 -0.03 0 0 -1.433222</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lodge.obj</uri>
+              <scale>15.380733 15.380733 15.380733</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_001">
+          <pose>-26.388001 -33 -0.03 0 0 -1.749739</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/cabin.obj</uri>
+              <scale>0.913774 0.913774 0.913774</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_002">
+          <pose>-9.460019 -26 -0.03 0 0 -1.701254</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/cabin.obj</uri>
+              <scale>0.881321 0.881321 0.881321</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_003">
+          <pose>-25.983544 -26 -0.03 0 0 -1.497262</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/manor.obj</uri>
+              <scale>2.879587 2.879587 2.879587</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_004">
+          <pose>-9.145888 -19 -0.03 0 0 -1.498099</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/manor.obj</uri>
+              <scale>2.63412 2.63412 2.63412</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_005">
+          <pose>-26.208656 -19 -0.03 0 0 -1.441018</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/chalet.obj</uri>
+              <scale>2.405789 2.405789 2.405789</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_006">
+          <pose>-25.859336 -9 -0.03 0 0 -1.734171</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lodge.obj</uri>
+              <scale>14.348824 14.348824 14.348824</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_007">
+          <pose>-9.486447 -2 -0.03 0 0 -1.719864</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lodge.obj</uri>
+              <scale>16.381416 16.381416 16.381416</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_008">
+          <pose>-25.84962 -2 -0.03 0 0 -1.747495</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/cabin.obj</uri>
+              <scale>1.025435 1.025435 1.025435</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_009">
+          <pose>-9.136945 5 -0.03 0 0 -1.412378</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/cabin.obj</uri>
+              <scale>0.951592 0.951592 0.951592</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_010">
+          <pose>-26.373688 5 -0.03 0 0 -1.66657</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/manor.obj</uri>
+              <scale>2.572506 2.572506 2.572506</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_011">
+          <pose>-9.540954 10 -0.03 0 0 -1.450448</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/manor.obj</uri>
+              <scale>2.746961 2.746961 2.746961</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_012">
+          <pose>-26.076362 10 -0.03 0 0 -1.489636</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/chalet.obj</uri>
+              <scale>2.391323 2.391323 2.391323</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_013">
+          <pose>-8.715545 19 -0.03 0 0 -1.635908</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/chalet.obj</uri>
+              <scale>2.640646 2.640646 2.640646</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_014">
+          <pose>-25.603422 19 -0.03 0 0 -1.536606</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lodge.obj</uri>
+              <scale>15.59334 15.59334 15.59334</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_015">
+          <pose>-8.951365 26 -0.03 0 0 -1.587679</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lodge.obj</uri>
+              <scale>14.639828 14.639828 14.639828</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_016">
+          <pose>-25.647128 26 -0.03 0 0 -1.629352</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/cabin.obj</uri>
+              <scale>0.982563 0.982563 0.982563</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_017">
+          <pose>-8.616463 33 -0.03 0 0 -1.74422</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/cabin.obj</uri>
+              <scale>1.005912 1.005912 1.005912</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_018">
+          <pose>-26.411277 33 -0.03 0 0 -1.755253</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/manor.obj</uri>
+              <scale>2.557722 2.557722 2.557722</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_019">
+          <pose>-36.274187 -30 -0.03 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/frosted.obj</uri>
+              <scale>4.416976 4.416976 4.416976</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_020">
+          <pose>-34.802412 -23 -0.03 0 0 1</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/spruce.obj</uri>
+              <scale>5.286664 5.286664 5.286664</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_021">
+          <pose>-33.496746 -16 -0.03 0 0 2</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/frosted.obj</uri>
+              <scale>3.297617 3.297617 3.297617</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_022">
+          <pose>-31.780634 -9 -0.03 0 0 3</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/spruce.obj</uri>
+              <scale>3.650326 3.650326 3.650326</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_023">
+          <pose>-36.866396 -2 -0.03 0 0 4</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/frosted.obj</uri>
+              <scale>4.316818 4.316818 4.316818</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_024">
+          <pose>-31.414908 5 -0.03 0 0 5</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/spruce.obj</uri>
+              <scale>3.883086 3.883086 3.883086</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_025">
+          <pose>-31.335872 12 -0.03 0 0 6</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/frosted.obj</uri>
+              <scale>4.35772 4.35772 4.35772</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_026">
+          <pose>-31.857427 19 -0.03 0 0 7</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/spruce.obj</uri>
+              <scale>3.248601 3.248601 3.248601</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_027">
+          <pose>-35.49714 26 -0.03 0 0 8</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/frosted.obj</uri>
+              <scale>4.888887 4.888887 4.888887</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_028">
+          <pose>-35.33746 33 -0.03 0 0 9</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/spruce.obj</uri>
+              <scale>3.534246 3.534246 3.534246</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_029">
+          <pose>-14 -23 -0.03 0 0 -23</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/spruce.obj</uri>
+              <scale>3.4 3.4 3.4</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_030">
+          <pose>-14 -6 -0.03 0 0 -6</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/spruce.obj</uri>
+              <scale>3.4 3.4 3.4</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_031">
+          <pose>-14 7 -0.03 0 0 7</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/spruce.obj</uri>
+              <scale>3.4 3.4 3.4</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_032">
+          <pose>-14 24 -0.03 0 0 24</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/spruce.obj</uri>
+              <scale>3.4 3.4 3.4</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_033">
+          <pose>-3.54 -22 2.4 0 0 0.34</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lantern.obj</uri>
+              <scale>0.33 0.33 0.33</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_034">
+          <pose>-3.54 -10 2.4 0 0 0.34</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lantern.obj</uri>
+              <scale>0.33 0.33 0.33</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_035">
+          <pose>-3.54 1 2.4 0 0 0.34</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lantern.obj</uri>
+              <scale>0.33 0.33 0.33</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_036">
+          <pose>-3.54 10 2.4 0 0 0.34</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lantern.obj</uri>
+              <scale>0.33 0.33 0.33</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_037">
+          <pose>-3.54 22 2.4 0 0 0.34</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lantern.obj</uri>
+              <scale>0.33 0.33 0.33</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_038">
+          <pose>9.174379 -33 -0.03 0 0 1.383357</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/manor.obj</uri>
+              <scale>2.578261 2.578261 2.578261</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_039">
+          <pose>25.728695 -33 -0.03 0 0 1.618857</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/chalet.obj</uri>
+              <scale>2.654736 2.654736 2.654736</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_040">
+          <pose>8.631155 -26 -0.03 0 0 1.696453</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/chalet.obj</uri>
+              <scale>2.716453 2.716453 2.716453</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_041">
+          <pose>25.735249 -26 -0.03 0 0 1.480571</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lodge.obj</uri>
+              <scale>16.386234 16.386234 16.386234</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_042">
+          <pose>8.477852 -19 -0.03 0 0 1.709474</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lodge.obj</uri>
+              <scale>15.309363 15.309363 15.309363</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_043">
+          <pose>26.119635 -19 -0.03 0 0 1.566104</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/cabin.obj</uri>
+              <scale>0.961951 0.961951 0.961951</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_044">
+          <pose>8.740966 -9 -0.03 0 0 1.533969</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/cabin.obj</uri>
+              <scale>0.924982 0.924982 0.924982</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_045">
+          <pose>26.056526 -9 -0.03 0 0 1.40845</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/manor.obj</uri>
+              <scale>2.859999 2.859999 2.859999</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_046">
+          <pose>25.702577 -2 -0.03 0 0 1.630571</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/chalet.obj</uri>
+              <scale>2.758112 2.758112 2.758112</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_047">
+          <pose>25.489232 5 -0.03 0 0 1.628175</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lodge.obj</uri>
+              <scale>15.139901 15.139901 15.139901</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_048">
+          <pose>9.494356 10 -0.03 0 0 1.723668</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lodge.obj</uri>
+              <scale>14.282145 14.282145 14.282145</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_049">
+          <pose>26.324835 10 -0.03 0 0 1.583494</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/cabin.obj</uri>
+              <scale>0.921789 0.921789 0.921789</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_050">
+          <pose>9.390511 19 -0.03 0 0 1.647306</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/cabin.obj</uri>
+              <scale>0.91647 0.91647 0.91647</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_051">
+          <pose>26.072068 19 -0.03 0 0 1.484051</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/manor.obj</uri>
+              <scale>2.494664 2.494664 2.494664</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_052">
+          <pose>8.89493 26 -0.03 0 0 1.739454</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/manor.obj</uri>
+              <scale>2.522615 2.522615 2.522615</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_053">
+          <pose>25.700098 26 -0.03 0 0 1.607724</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/chalet.obj</uri>
+              <scale>2.469858 2.469858 2.469858</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_054">
+          <pose>9.033086 33 -0.03 0 0 1.50446</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/chalet.obj</uri>
+              <scale>2.505238 2.505238 2.505238</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_055">
+          <pose>25.995841 33 -0.03 0 0 1.410805</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lodge.obj</uri>
+              <scale>16.262208 16.262208 16.262208</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_056">
+          <pose>37.384314 -30 -0.03 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/frosted.obj</uri>
+              <scale>5.145002 5.145002 5.145002</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_057">
+          <pose>35.78318 -23 -0.03 0 0 1</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/spruce.obj</uri>
+              <scale>4.806703 4.806703 4.806703</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_058">
+          <pose>33.674643 -16 -0.03 0 0 2</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/frosted.obj</uri>
+              <scale>5.206588 5.206588 5.206588</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_059">
+          <pose>36.196872 -9 -0.03 0 0 3</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/spruce.obj</uri>
+              <scale>4.516829 4.516829 4.516829</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_060">
+          <pose>34.142909 -2 -0.03 0 0 4</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/frosted.obj</uri>
+              <scale>3.351699 3.351699 3.351699</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_061">
+          <pose>35.840498 5 -0.03 0 0 5</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/spruce.obj</uri>
+              <scale>4.639464 4.639464 4.639464</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_062">
+          <pose>31.03571 12 -0.03 0 0 6</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/frosted.obj</uri>
+              <scale>3.578093 3.578093 3.578093</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_063">
+          <pose>34.749837 19 -0.03 0 0 7</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/spruce.obj</uri>
+              <scale>3.329673 3.329673 3.329673</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_064">
+          <pose>31.905503 26 -0.03 0 0 8</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/frosted.obj</uri>
+              <scale>3.269887 3.269887 3.269887</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_065">
+          <pose>31.109528 33 -0.03 0 0 9</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/spruce.obj</uri>
+              <scale>3.101569 3.101569 3.101569</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_066">
+          <pose>14 -23 -0.03 0 0 -23</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/spruce.obj</uri>
+              <scale>3.4 3.4 3.4</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_067">
+          <pose>14 -6 -0.03 0 0 -6</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/spruce.obj</uri>
+              <scale>3.4 3.4 3.4</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_068">
+          <pose>14 7 -0.03 0 0 7</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/spruce.obj</uri>
+              <scale>3.4 3.4 3.4</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_069">
+          <pose>14 24 -0.03 0 0 24</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/spruce.obj</uri>
+              <scale>3.4 3.4 3.4</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_070">
+          <pose>3.54 -22 2.4 0 0 0.34</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lantern.obj</uri>
+              <scale>0.33 0.33 0.33</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_071">
+          <pose>3.54 -10 2.4 0 0 0.34</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lantern.obj</uri>
+              <scale>0.33 0.33 0.33</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_072">
+          <pose>3.54 1 2.4 0 0 0.34</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lantern.obj</uri>
+              <scale>0.33 0.33 0.33</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_073">
+          <pose>3.54 10 2.4 0 0 0.34</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lantern.obj</uri>
+              <scale>0.33 0.33 0.33</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_074">
+          <pose>3.54 22 2.4 0 0 0.34</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/lantern.obj</uri>
+              <scale>0.33 0.33 0.33</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_075">
+          <pose>10 1 -0.03 0 0 1.570796</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/hall.obj</uri>
+              <scale>0.85 0.85 0.85</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_076">
+          <pose>4.75 -2.1 -0.03 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/tree.obj</uri>
+              <scale>2.75 2.75 2.75</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_077">
+          <pose>4 -3.4 -0.03 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/sack.obj</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_078">
+          <pose>4.4 3.25 -0.03 0 0 -0.6</pose>
+          <geometry>
+            <mesh>
+              <uri>model://village/snowman.obj</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_079">
+          <pose>-9 -9 -0.03 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/oak.obj</uri>
+              <scale>4.5 4.5 4.5</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="prop_080">
+          <pose>-4.8 4 -0.03 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://forest/oak.obj</uri>
+              <scale>3 3 3</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="FlightCore">
+      <pose>0 3 4.7 0 0 0</pose>
+      <link name="body">
+        <inertial>
+          <mass>10</mass>
+          <inertia>
+            <ixx>5</ixx>
+            <iyy>5</iyy>
+            <izz>5</izz>
+          </inertia>
+        </inertial>
+      </link>
+      <plugin filename="libFlight.so" name="Flight" />
+    </model>
+    <model name="snowfall">
+      <link name="flakes">
+        <gravity>false</gravity>
+        <visual name="flakes0">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://ground/flakes.obj</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+      <plugin filename="libFlight.so" name="Flurry" />
+    </model>
+    <light type="point" name="lantern0">
+      <pose>-2 -3 4 0 0 0</pose>
+      <diffuse>1 .65 .32 1</diffuse>
+      <specular>.25 .16 .1 1</specular>
+      <attenuation>
+        <range>9</range>
+        <constant>1</constant>
+        <linear>.15</linear>
+        <quadratic>.09</quadratic>
+      </attenuation>
+    </light>
+    <light type="point" name="lantern1">
+      <pose>3 0 2 0 0 0</pose>
+      <diffuse>1 .65 .32 1</diffuse>
+      <specular>.25 .16 .1 1</specular>
+      <attenuation>
+        <range>9</range>
+        <constant>1</constant>
+        <linear>.15</linear>
+        <quadratic>.09</quadratic>
+      </attenuation>
+    </light>
+    <light type="point" name="lantern2">
+      <pose>-5 3 2 0 0 0</pose>
+      <diffuse>1 .65 .32 1</diffuse>
+      <specular>.25 .16 .1 1</specular>
+      <attenuation>
+        <range>9</range>
+        <constant>1</constant>
+        <linear>.15</linear>
+        <quadratic>.09</quadratic>
+      </attenuation>
+    </light>
+    <model name="Santa">
+      <pose>0 0 -20 0 0 0</pose>
+      <link name="frame">
+        <gravity>false</gravity>
+        <visual name="sleigh1">
+          <pose>0 0 -0.47 0 0 1.5707963267948966</pose>
+          <geometry>
+            <mesh>
+              <uri>model://team/sleigh.obj</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="coat2">
+          <pose>0 -0.21 -0.14 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://team/coat.obj</uri>
+              <scale>1.08 1.08 1.08</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="joint">
+          <pose>-0.46980000000000005 -0.237 0.83308 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>0.112</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>.28 .012 .017 1</ambient>
+            <diffuse>.28 .012 .017 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="Wave">
+      <pose>0 0 -20 0 0 0</pose>
+      <link name="frame">
+        <gravity>false</gravity>
+        <visual name="glove1">
+          <pose>0.46980000000000005 0.027000000000000003 -0.9730800000000001 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://team/glove.obj</uri>
+              <scale>1.08 1.08 1.08</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="InHand0">
+      <pose>0 0 -20 0 0 0</pose>
+      <link name="frame">
+        <gravity>false</gravity>
+        <visual name="BoxAzure1">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://gifts/BoxAzure.obj</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="InHand1">
+      <pose>0 0 -20 0 0 0</pose>
+      <link name="frame">
+        <gravity>false</gravity>
+        <visual name="BoxSunshine1">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://gifts/BoxSunshine.obj</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="InHand2">
+      <pose>0 0 -20 0 0 0</pose>
+      <link name="frame">
+        <gravity>false</gravity>
+        <visual name="BoxPink1">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://gifts/BoxPink.obj</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="InHand3">
+      <pose>0 0 -20 0 0 0</pose>
+      <link name="frame">
+        <gravity>false</gravity>
+        <visual name="BoxLagoon1">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://gifts/BoxLagoon.obj</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="InHand4">
+      <pose>0 0 -20 0 0 0</pose>
+      <link name="frame">
+        <gravity>false</gravity>
+        <visual name="BoxLilac1">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://gifts/BoxLilac.obj</uri>
+              <scale>1 1 1</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="Port">
+      <pose>0 0 -20 0 0 0</pose>
+      <link name="frame">
+        <gravity>false</gravity>
+        <visual name="stag1">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://team/stag.obj</uri>
+              <scale>0.92 0.92 0.92</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="joint2">
+          <pose>-0.125 -0.11592000000000001 0.4922 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.079</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>.22 .085 .034 1</ambient>
+            <diffuse>.22 .085 .034 1</diffuse>
+          </material>
+        </visual>
+        <visual name="joint3">
+          <pose>0.125 -0.11592000000000001 0.4922 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.079</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>.22 .085 .034 1</ambient>
+            <diffuse>.22 .085 .034 1</diffuse>
+          </material>
+        </visual>
+        <visual name="joint4">
+          <pose>-0.125 0.44528 0.4922 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.079</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>.22 .085 .034 1</ambient>
+            <diffuse>.22 .085 .034 1</diffuse>
+          </material>
+        </visual>
+        <visual name="joint5">
+          <pose>0.125 0.44528 0.4922 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.079</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>.22 .085 .034 1</ambient>
+            <diffuse>.22 .085 .034 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="Portfore">
+      <pose>0 0 -20 0 0 0</pose>
+      <link name="frame">
+        <gravity>false</gravity>
+        <visual name="fore1">
+          <pose>0 0.11592000000000001 -0.4922 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://team/fore.obj</uri>
+              <scale>0.92 0.92 0.92</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="Porthind">
+      <pose>0 0 -20 0 0 0</pose>
+      <link name="frame">
+        <gravity>false</gravity>
+        <visual name="hind1">
+          <pose>0 -0.44528 -0.4922 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://team/hind.obj</uri>
+              <scale>0.92 0.92 0.92</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="Portrein">
+      <pose>0 0 -20 0 0 0</pose>
+      <link name="frame">
+        <gravity>false</gravity>
+        <visual name="leather">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>.019</radius>
+              <length>2.42</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>.36 .132 .022 1</ambient>
+            <diffuse>.36 .132 .022 1</diffuse>
+          </material>
+        </visual>
+        <visual name="brass0">
+          <pose>0 0 -0.81 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.034</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>.93 .53 .088 1</ambient>
+            <diffuse>.93 .53 .088 1</diffuse>
+            <emissive>.93 .53 .088 1</emissive>
+          </material>
+        </visual>
+        <visual name="brass1">
+          <pose>0 0 -0.28 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.034</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>.93 .53 .088 1</ambient>
+            <diffuse>.93 .53 .088 1</diffuse>
+            <emissive>.93 .53 .088 1</emissive>
+          </material>
+        </visual>
+        <visual name="brass2">
+          <pose>0 0 0.28 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.034</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>.93 .53 .088 1</ambient>
+            <diffuse>.93 .53 .088 1</diffuse>
+            <emissive>.93 .53 .088 1</emissive>
+          </material>
+        </visual>
+        <visual name="brass3">
+          <pose>0 0 0.81 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.034</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>.93 .53 .088 1</ambient>
+            <diffuse>.93 .53 .088 1</diffuse>
+            <emissive>.93 .53 .088 1</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="Starboard">
+      <pose>0 0 -20 0 0 0</pose>
+      <link name="frame">
+        <gravity>false</gravity>
+        <visual name="stag1">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://team/stag.obj</uri>
+              <scale>0.92 0.92 0.92</scale>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="joint2">
+          <pose>-0.125 -0.11592000000000001 0.4922 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.079</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>.22 .085 .034 1</ambient>
+            <diffuse>.22 .085 .034 1</diffuse>
+          </material>
+        </visual>
+        <visual name="joint3">
+          <pose>0.125 -0.11592000000000001 0.4922 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.079</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>.22 .085 .034 1</ambient>
+            <diffuse>.22 .085 .034 1</diffuse>
+          </material>
+        </visual>
+        <visual name="joint4">
+          <pose>-0.125 0.44528 0.4922 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.079</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>.22 .085 .034 1</ambient>
+            <diffuse>.22 .085 .034 1</diffuse>
+          </material>
+        </visual>
+        <visual name="joint5">
+          <pose>0.125 0.44528 0.4922 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.079</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>.22 .085 .034 1</ambient>
+            <diffuse>.22 .085 .034 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="Starboardfore">
+      <pose>0 0 -20 0 0 0</pose>
+      <link name="frame">
+        <gravity>false</gravity>
+        <visual name="fore1">
+          <pose>0 0.11592000000000001 -0.4922 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://team/fore.obj</uri>
+              <scale>0.92 0.92 0.92</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="Starboardhind">
+      <pose>0 0 -20 0 0 0</pose>
+      <link name="frame">
+        <gravity>false</gravity>
+        <visual name="hind1">
+          <pose>0 -0.44528 -0.4922 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://team/hind.obj</uri>
+              <scale>0.92 0.92 0.92</scale>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="Starboardrein">
+      <pose>0 0 -20 0 0 0</pose>
+      <link name="frame">
+        <gravity>false</gravity>
+        <visual name="leather">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>.019</radius>
+              <length>2.42</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>.36 .132 .022 1</ambient>
+            <diffuse>.36 .132 .022 1</diffuse>
+          </material>
+        </visual>
+        <visual name="brass0">
+          <pose>0 0 -0.81 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.034</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>.93 .53 .088 1</ambient>
+            <diffuse>.93 .53 .088 1</diffuse>
+            <emissive>.93 .53 .088 1</emissive>
+          </material>
+        </visual>
+        <visual name="brass1">
+          <pose>0 0 -0.28 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.034</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>.93 .53 .088 1</ambient>
+            <diffuse>.93 .53 .088 1</diffuse>
+            <emissive>.93 .53 .088 1</emissive>
+          </material>
+        </visual>
+        <visual name="brass2">
+          <pose>0 0 0.28 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.034</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>.93 .53 .088 1</ambient>
+            <diffuse>.93 .53 .088 1</diffuse>
+            <emissive>.93 .53 .088 1</emissive>
+          </material>
+        </visual>
+        <visual name="brass3">
+          <pose>0 0 0.81 0 0 0</pose>
+          <geometry>
+            <sphere>
+              <radius>.034</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>.93 .53 .088 1</ambient>
+            <diffuse>.93 .53 .088 1</diffuse>
+            <emissive>.93 .53 .088 1</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

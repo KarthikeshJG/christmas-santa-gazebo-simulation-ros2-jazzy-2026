@@ -1,0 +1,24 @@
+newmtl BoxLagoonWrap
+Ka 0.018 0.93 0.81
+Kd 0.018 0.93 0.81
+Ks 0.17 0.17 0.17
+Ke 0.006 0.298 0.259
+Ns 86
+illum 2
+
+newmtl BoxLagoonSatin
+Ka 1.0 0.59 0.045
+Kd 1.0 0.59 0.045
+Ks 0.84 0.84 0.84
+Ke 0.21 0.124 0.009
+Ns 86
+illum 2
+
+newmtl BoxLagoonFoil
+Ka 1.0 0.89 0.39
+Kd 1.0 0.89 0.39
+Ks 0.97 0.97 0.97
+Ke 0.3 0.267 0.117
+Ns 86
+illum 2
+
