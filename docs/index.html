@@ -96,6 +96,7 @@ body:has(#viewer[open]){overflow:hidden}
 wsl --list --verbose
 wsl -d Ubuntu-24.04</pre>
 <p>Look for <code>Ubuntu-24.04</code> with version <code>2</code>. The last command enters Linux. Run all Ubuntu commands below in Bash. Keep the workspace in your Linux home folder for faster builds.</p>
+<div class="note"><strong>Graphics drivers belong in Windows.</strong> Install the current Windows driver for your GPU. On an NVIDIA laptop, follow <a href="https://docs.nvidia.com/cuda/wsl-user-guide/index.html">NVIDIA’s WSL guide</a> and leave the Linux display driver out of Ubuntu. After a driver update, save work in all WSL sessions before using <code>wsl --shutdown</code> in PowerShell. Reopen Ubuntu afterward.</div>
 <details><summary>Another drive or an older distribution</summary><p>For a new installation, check <code>wsl --help</code> for <code>--location</code>. To install on K, substitute this for the first install command. Choose a drive and an unused destination on your computer.</p>
 <pre data-shell="Windows · PowerShell">wsl --install Ubuntu-24.04 --location K:\WSL\SantaWorkshop</pre>
 <p>For an existing WSL 1 installation, back up its files before conversion. Follow <a href="https://learn.microsoft.com/en-us/windows/wsl/install">Microsoft’s WSL guide</a>. For GUI support see <a href="https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps">Linux GUI apps on Windows</a>.</p></details>
@@ -126,8 +127,8 @@ sudo apt update</pre>
 echo "$ROS_DISTRO"
 gz sim --versions
 ros2 pkg prefix ros_gz_bridge
-glxinfo -B | grep -E 'renderer|Accelerated'</pre>
-<div class="note"><strong>Checkpoint.</strong> Look for <code>jazzy</code>, Gazebo Sim <code>8.x</code> and a bridge under <code>/opt/ros/jazzy</code>. A renderer called <code>llvmpipe</code> uses the CPU. See <a href="#fix">graphics help</a> if the scene runs slowly. The classroom build uses the <a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html">official Ubuntu packages</a>.</div></section>
+echo "$DISPLAY"</pre>
+<div class="note"><strong>Checkpoint.</strong> Look for <code>jazzy</code>, Gazebo Sim <code>8.x</code> and a bridge under <code>/opt/ros/jazzy</code>. The last line should show a display such as <code>:0</code>. If it is empty, check <a href="#fix">WSLg setup</a>. Test the actual graphics settings after the build. The classroom build uses the <a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html">official Ubuntu packages</a>.</div></section>
 <section id="clone" data-title="Clone &amp; build"><div class="tag">03 &nbsp; / &nbsp; 10 minutes</div><h2>Clone once, then build with colcon</h2>
 <p>The repository root is one <code>ament_cmake</code> package. Clone it into a workspace under <code>src</code>. Giving the checkout the short name <code>santa_express</code> makes every command below match the folder tree.</p>
 <pre>source /opt/ros/jazzy/setup.bash
@@ -137,6 +138,8 @@ git clone https://github.com/KarthikeshJG/christmas-santa-gazebo-simulation-ros2
 cd ~/santa_ws
 colcon list</pre>
 <p>Expect <code>santa_express</code> in the list. If you already have the project, use the existing folder. For an offline workshop, unpack the instructor’s archive and copy the folder containing <code>package.xml</code> to <code>~/santa_ws/src/santa_express</code>. The same build steps apply.</p>
+<details><summary>Updating an existing Git clone</summary><p>Save your edits and close the flight deck. Pull the latest version, then repeat the build below to update the installed launcher.</p><pre>cd ~/santa_ws
+git -C src/santa_express pull --ff-only</pre></details>
 <h3>Build from the workspace root</h3>
 <pre>cd ~/santa_ws
 source /opt/ros/jazzy/setup.bash
@@ -145,6 +148,13 @@ source install/setup.bash
 ros2 pkg prefix santa_express
 ros2 pkg executables santa_express</pre>
 <p>Colcon compiles <code>Flight.cc</code> into <code>libFlight.so</code>. CMake installs the world, models, controls and sound. Sourcing the overlay lets ROS find <code>santa_express fly</code>. A successful build ends with one finished package.</p>
+<h3 id="graphics">Check the graphics before takeoff</h3>
+<p>Run this in the same Ubuntu terminal. It checks OpenGL in a separate process and exits without opening Gazebo.</p>
+<pre>ros2 run santa_express fly --check-gpu</pre>
+<div class="note"><strong>Example from the RTX 3060 workshop laptop</strong><br><code>OpenGL probe: D3D12 (NVIDIA GeForce RTX 3060 Laptop GPU)</code><br><code>Graphics mode: auto / ogre</code></div>
+<p>Look for your GPU name. On WSL the launcher selects a <a href="https://github.com/microsoft/wslg/wiki/GPU-selection-in-WSLg">D3D12 adapter</a> and uses OGRE 1 to reduce memory use during a long flight. Native Ubuntu uses OGRE 2. If you see <code>llvmpipe</code>, the CPU will draw the village. You can continue or use <a href="#fix">graphics troubleshooting</a>.</p>
+<details><summary>Check an NVIDIA laptop with two GPUs</summary><p>The following check requires NVIDIA and reports an error if the probe finds another adapter. For everyday flights, use the automatic mode in lesson 04.</p>
+<pre>ros2 run santa_express fly --renderer nvidia --check-gpu</pre></details>
 <h3>Check the models before the first flight</h3>
 <pre>cd ~/santa_ws
 python3 src/santa_express/tests/check.py
@@ -156,6 +166,7 @@ gz sdf -k "$share/worlds/winter.sdf"</pre>
 <pre>source /opt/ros/jazzy/setup.bash
 source ~/santa_ws/install/setup.bash
 ros2 run santa_express fly</pre>
+<p>Check the terminal for <code>Gazebo (ogre)</code> on WSL or <code>Gazebo (ogre2)</code> on native Ubuntu. The name after it comes from the rendering engine. Compare it with the probe above. Press <strong>T</strong> in the flight deck for a moving test, then <strong>H</strong> to return home.</p>
 <p>Wait for the village and <strong>Santa Express / Flight deck</strong>. Focus the flight deck to pilot. The altitude should settle near 2.65 m. Close the flight deck to stop Gazebo and clear the parcels.</p>
 <figure><button class="explore" data-open-photo="10" aria-label="Enlarge the Gazebo interface"><img loading="lazy" src="media/gazebo-tools.png" alt="Gazebo with the simulation controls at the lower left and the Entity Tree on the right"></button><figcaption><strong>Find your bearings.</strong> Use the lower-left controls to pause and resume. On the right, the Entity Tree lists <code>FlightCore</code>, <code>Santa</code>, <code>Wave</code> and the five gift models. Select an entity to see its properties above.</figcaption></figure>
 <div class="split"><figure><img src="media/flight-deck.png" alt="Santa Express control window with altitude, gift count and the updated keyboard layout"><figcaption>The live Python panel. Hold the on-screen buttons or the matching keys.</figcaption></figure>
@@ -193,7 +204,7 @@ chmod +x scripts/fly</pre>
 │       ├── src/
 │       │   └── Flight.cc     force controller and animation
 │       ├── scripts/
-│       │   ├── fly           launcher and ROS bridge
+│       │   ├── fly           graphics check, launcher and bridge
 │       │   └── panel.py      keyboard and dashboard
 │       ├── <span>models/</span>
 │       │   ├── team/         sleigh, Santa and deer
@@ -346,7 +357,21 @@ bash src/santa_express/tests/smoke.sh</pre>
 <h3>When something goes wrong</h3>
 <details><summary>GitHub is empty or cloning fails</summary><p>Check the URL and branch with <code>git ls-remote --heads https://github.com/KarthikeshJG/christmas-santa-gazebo-simulation-ros2-jazzy-2026.git</code>. The instructor must publish the package on <code>main</code> first. Until then use the supplied ZIP. Avoid putting a second copy of the same package inside the workspace.</p></details>
 <details><summary>Package or executable not found</summary><p>Run <code>colcon list</code> from the workspace root. Verify there is one <code>santa_express</code>, rebuild and source the correct overlay. Check <code>ros2 pkg prefix santa_express</code>. If the lab workspace appears, open a fresh shell.</p></details>
-<details><summary>Window is black, slow or missing</summary><p>Try a current Windows GPU driver and <code>wsl --update</code> in PowerShell. Verify <code>echo "$DISPLAY"</code> in Ubuntu. For a software-rendering diagnostic, launch with the following override. It can run slowly.</p><pre>LIBGL_ALWAYS_SOFTWARE=1 ros2 run santa_express fly</pre></details>
+<details><summary>WSL graphics crash, black window or slow flight</summary>
+<p>Automatic mode tests OpenGL first. If the accelerated GUI exits with an error, the launcher retries once on the CPU and keeps the physics server running. A frozen window can remain open. In that case close the flight deck or press Ctrl+C before restarting.</p>
+<h3>Keep the class moving</h3>
+<p>In the sourced terminal, use software rendering. Expect <code>llvmpipe</code>. A smaller window can help on slower laptops.</p>
+<pre>ros2 run santa_express fly --renderer software</pre>
+<h3>Restore acceleration after class</h3>
+<ol><li>Check the Windows graphics driver and run <code>wsl --update</code> in PowerShell. Verify Ubuntu uses version 2 with <code>wsl --list --verbose</code>. Save all WSL work before restarting WSL.</li>
+<li>Open Ubuntu. If <code>echo "$DISPLAY"</code> is blank, check <a href="https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps">Microsoft’s GUI setup</a>. If <code>glxinfo</code> is missing, run <code>sudo apt install mesa-utils libgl1-mesa-dri</code>.</li>
+<li>Start a fresh Ubuntu shell. Remove any old software override from this shell, then run the graphics check again.</li></ol>
+<pre>source /opt/ros/jazzy/setup.bash
+source ~/santa_ws/install/setup.bash
+unset LIBGL_ALWAYS_SOFTWARE GALLIUM_DRIVER MESA_D3D12_DEFAULT_ADAPTER_NAME
+ros2 run santa_express fly --check-gpu</pre>
+<p>After launching, inspect the latest WSL render log in a second Ubuntu terminal. Check the timestamp to avoid reading an older session. For native Ubuntu use <code>ogre2.log</code>. See <a href="https://gazebosim.org/docs/harmonic/troubleshooting/">Gazebo’s troubleshooting guide</a>.</p>
+<pre>grep 'GL_RENDERER =' ~/.gz/rendering/ogre.log | tail -1</pre></details>
 <details><summary>Village meshes are missing or edits were ignored</summary><p>Check that the model folder is installed. Run <code>python3 src/santa_express/tests/check.py</code>. After editing layout.json, regenerate the SDF, rebuild and relaunch. The launcher reads installed copies.</p></details>
 <details><summary>Panel waits for Gazebo or keys appear unresponsive</summary><p>Confirm simulation time is advancing. Click the panel to give it keyboard focus. Check the domain and partition in the second terminal. Use <code>ros2 topic info /santa/position</code> and <code>gz topic -l</code>. Close any duplicate instance. For audio, test <code>paplay ~/santa_ws/src/santa_express/audio/bells.wav</code>.</p></details>
 <h3>Take it further</h3><p>Challenge pairs to change one building, show a before-and-after screenshot, then explain why a gift can land while Santa remains at the same altitude. For a blog post, include the video, the folder map and their observations.</p>

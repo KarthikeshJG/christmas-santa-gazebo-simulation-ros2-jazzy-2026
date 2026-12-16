@@ -1,30 +1,194 @@
-#!/usr/bin/env bash
-set -eo pipefail
-export GZ_PARTITION="${GZ_PARTITION:-polar_express}" ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-24}" ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
-prefix=$(ros2 pkg prefix santa_express)
-dir="$prefix/share/santa_express"
-export GZ_SIM_RESOURCE_PATH="$dir/models:${GZ_SIM_RESOURCE_PATH:-}"
-export GZ_SIM_SYSTEM_PLUGIN_PATH="$prefix/lib:${GZ_SIM_SYSTEM_PLUGIN_PATH:-}"
-export SANTA_GIFT="$dir/models/gifts/gift"
-cleanup() {
-  rm -f "$gui"
-  kill -TERM -- "-$sim" "-$bridge" 2>/dev/null || true
-}
-setsid ros2 run ros_gz_bridge parameter_bridge '/santa/position@geometry_msgs/msg/Vector3[gz.msgs.Vector3d' '/santa/receipt@std_msgs/msg/Bool[gz.msgs.Boolean' '/santa/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist' '/santa/tour@std_msgs/msg/Bool]gz.msgs.Boolean' '/santa/home@std_msgs/msg/Bool]gz.msgs.Boolean' '/santa/gift@std_msgs/msg/Bool]gz.msgs.Boolean' &
-bridge=$!
-if [[ -e /dev/dxg && -f /usr/lib/wsl/lib/libd3d12.so && -z "${LIBGL_ALWAYS_SOFTWARE:-}" ]]; then
-  export GALLIUM_DRIVER="${GALLIUM_DRIVER:-d3d12}"
-  if [[ -f /usr/lib/wsl/lib/libcuda.so.1 ]]; then
-    export MESA_D3D12_DEFAULT_ADAPTER_NAME="${MESA_D3D12_DEFAULT_ADAPTER_NAME:-NVIDIA}"
-  fi
-fi
-export QT_QPA_PLATFORM=xcb
-gui=$(mktemp --suffix=.config)
-sed -e 's/show_again="true"/show_again="false"/' -e 's/<width>1000/<width>1150/' -e 's/<height>845/<height>720/' -e 's/-6 0 6 0 0.5 0/-5.8 -4.45 3.9 0 0.18 0.52/' -e 's/>Light</>Dark</' -e 's/0.4 0.4 0.4/.77 .78 .94/' -e 's/0.8 0.8 0.8/.065 .126 .26/' /opt/ros/jazzy/opt/gz_sim_vendor/share/gz/gz-sim8/gui/gui.config > "$gui"
-if [[ "${SANTA_FILM:-0}" == 1 ]]; then
-  sed -i '/<plugin filename="Shapes"/,$d;s/<width>1150/<width>1280/;s/<height>720/<height>810/' "$gui"
-fi
-setsid gz sim -r --gui-config "$gui" "$dir/worlds/winter.sdf" &
-sim=$!
-trap cleanup EXIT
-python3 "$dir/panel.py"
+#!/usr/bin/env python3
+"""Launch the Santa Express server, graphics client and flight deck."""
+import argparse
+import os
+from pathlib import Path
+import re
+import signal
+import subprocess as sp
+import sys
+import tempfile
+import time
+
+BRIDGE = [
+    '/santa/position@geometry_msgs/msg/Vector3[gz.msgs.Vector3d',
+    '/santa/receipt@std_msgs/msg/Bool[gz.msgs.Boolean',
+    '/santa/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
+    '/santa/tour@std_msgs/msg/Bool]gz.msgs.Boolean',
+    '/santa/home@std_msgs/msg/Bool]gz.msgs.Boolean',
+    '/santa/gift@std_msgs/msg/Bool]gz.msgs.Boolean',
+]
+
+
+def graphics(mode, wsl):
+    """Keep Mesa overrides local to glxinfo and the Gazebo client."""
+    env = dict(os.environ, QT_QPA_PLATFORM='xcb')
+    if mode == 'software':
+        env.pop('MESA_D3D12_DEFAULT_ADAPTER_NAME', None)
+        env.update(LIBGL_ALWAYS_SOFTWARE='1', GALLIUM_DRIVER='llvmpipe')
+        env.setdefault('LP_NUM_THREADS', '6')
+    elif wsl:
+        env.pop('LIBGL_ALWAYS_SOFTWARE', None)
+        env.update(GALLIUM_DRIVER='d3d12', QSG_RENDER_LOOP='basic')
+        if mode == 'nvidia':
+            env['MESA_D3D12_DEFAULT_ADAPTER_NAME'] = 'NVIDIA'
+        elif Path('/usr/lib/wsl/lib/libcuda.so.1').exists():
+            env.setdefault('MESA_D3D12_DEFAULT_ADAPTER_NAME', 'NVIDIA')
+    return env
+
+
+def probe(env, mode, wsl):
+    # A broken GLX driver can segfault here. Keep that outside the GUI.
+    try:
+        result = sp.run(['glxinfo', '-B'], timeout=10, capture_output=True,
+                        text=True, env=dict(env, LC_ALL='C'))
+    except FileNotFoundError:
+        raise RuntimeError('Install the graphics check with sudo apt install mesa-utils')
+    except sp.TimeoutExpired:
+        raise RuntimeError('OpenGL probe timed out after 10 seconds')
+    info = result.stdout
+    renderer = re.search(r'OpenGL renderer string: (.+)', info)
+    if result.returncode or not renderer:
+        error = result.stderr.strip()[-180:]
+        raise RuntimeError(f'glxinfo failed ({result.returncode}). {error}')
+    name = renderer[1]
+    if mode != 'software':
+        if re.search(r'llvmpipe|softpipe|swrast|software rasterizer', name, re.I):
+            raise RuntimeError(f'CPU renderer detected ({name})')
+        if wsl and ('D3D12' not in name or not re.search(r'Accelerated:\s+yes', info)):
+            raise RuntimeError(f'WSLg acceleration unavailable ({name})')
+        if mode == 'nvidia' and 'NVIDIA' not in name.upper():
+            raise RuntimeError(f'Expected NVIDIA, got {name}')
+    return name
+
+
+def select_graphics(mode, wsl):
+    if mode == 'auto' and os.getenv('LIBGL_ALWAYS_SOFTWARE', '').lower() in ('1', 'yes', 'true'):
+        mode = 'software'
+    if not os.getenv('DISPLAY'):
+        raise RuntimeError('No DISPLAY. Check WSLg or open a graphical Linux session.')
+    while True:
+        env = graphics(mode, wsl)
+        try:
+            name = probe(env, mode, wsl)
+            print(f'OpenGL probe: {name}', flush=True)
+            return mode, env
+        except RuntimeError as exc:
+            if mode != 'auto':
+                raise
+            print(f'{exc}. Trying CPU rendering.', file=sys.stderr)
+            mode = 'software'
+
+
+def gui_config(path, engine):
+    source = Path('/opt/ros/jazzy/opt/gz_sim_vendor/share/gz/gz-sim8/gui/gui.config')
+    film = os.getenv('SANTA_FILM') == '1'
+    config = source.read_text()
+    if film:
+        config = config.split('<plugin filename="Shapes"', 1)[0]
+    for old, new in [
+        ('show_again="true"', 'show_again="false"'),
+        ('<width>1000', '<width>1280' if film else '<width>1150'),
+        ('<height>845', '<height>810' if film else '<height>720'),
+        ('<engine>ogre2</engine>', f'<engine>{engine}</engine>'),
+        ('-6 0 6 0 0.5 0', '-5.8 -4.45 3.9 0 0.18 0.52'),
+        ('="Light"', '="Dark"'), ('0.4 0.4 0.4', '.77 .78 .94'),
+        ('0.8 0.8 0.8', '.065 .126 .26'),
+    ]:
+        config = config.replace(old, new)
+    path.write_text(config)
+
+
+def stop(process):
+    if process.poll() is not None:
+        return
+    try:
+        os.killpg(process.pid, signal.SIGINT)
+        process.wait(timeout=5)
+    except sp.TimeoutExpired:
+        os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
+    except ProcessLookupError:
+        pass
+
+
+def run(share, config, engine, mode, env, wsl):
+    processes = []
+
+    def launch(*args, **opts):
+        proc = sp.Popen(args, start_new_session=True, **opts)
+        processes.append(proc)
+        return proc
+
+    try:
+        server = launch('gz', 'sim', '-s', '-r', share/'worlds/winter.sdf')
+        bridge = launch('ros2', 'run', 'ros_gz_bridge', 'parameter_bridge', *BRIDGE)
+        panel = None
+        log = Path.home()/'.gz'/'rendering'/f'{engine}.log'
+        while True:
+            previous = log.stat().st_mtime_ns if log.exists() else None
+            client = launch('gz', 'sim', '-g', '--gui-config', config,
+                            '--render-engine-gui', engine, env=env)
+            start = time.monotonic()
+            renderer = None
+            while client.poll() is None:
+                if server.poll() is not None or bridge.poll() is not None:
+                    raise RuntimeError('Gazebo server or ROS bridge stopped.')
+                if panel is not None and panel.poll() is not None:
+                    return panel.returncode
+                if not renderer and log.exists() and log.stat().st_mtime_ns != previous:
+                    renderer = re.search(r'GL_RENDERER = (.+)', log.read_text(errors='replace'))
+                    if renderer:
+                        print(f'Gazebo ({engine}): {renderer[1]}', flush=True)
+                        if mode == 'nvidia' and 'NVIDIA' not in renderer[1].upper():
+                            raise RuntimeError('Gazebo did not select NVIDIA.')
+                if panel is None and (renderer or time.monotonic() - start > 10):
+                    panel = launch(sys.executable, share/'panel.py')
+                time.sleep(0.25)
+            # A normal window close ends the session. Only retry a failed client.
+            if client.returncode == 0:
+                return 0
+            if mode != 'auto':
+                raise RuntimeError(f'Gazebo GUI exited with status {client.returncode}')
+            print('Gazebo GUI failed. Retrying once on CPU with the same world.', file=sys.stderr)
+            mode, env = select_graphics('software', wsl)
+    finally:
+        for proc in reversed(processes):
+            stop(proc)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check-gpu', action='store_true', help='probe OpenGL and exit')
+    parser.add_argument('--renderer', choices=['auto', 'nvidia', 'software'], default='auto')
+    args = parser.parse_args()
+    wsl = 'microsoft' in os.uname().release.lower()
+    # OGRE 1 keeps memory stable during long WSLg / D3D12 flights.
+    engine = 'ogre' if wsl else 'ogre2'
+    prefix = Path(sp.check_output(['ros2', 'pkg', 'prefix', 'santa_express'], text=True).strip())
+    share = prefix/'share/santa_express'
+    os.environ.setdefault('GZ_PARTITION', 'polar_express')
+    os.environ.setdefault('ROS_DOMAIN_ID', '24')
+    os.environ.update(ROS_AUTOMATIC_DISCOVERY_RANGE='LOCALHOST',
+                      SANTA_GIFT=str(share/'models/gifts/gift'))
+    for key, path in [('GZ_SIM_RESOURCE_PATH', share/'models'),
+                      ('GZ_SIM_SYSTEM_PLUGIN_PATH', prefix/'lib')]:
+        os.environ[key] = str(path) + os.pathsep + os.getenv(key, '')
+    mode, env = select_graphics(args.renderer, wsl)
+    print(f'Graphics mode: {mode} / {engine}', flush=True)
+    if args.check_gpu:
+        return 0
+    with tempfile.TemporaryDirectory(prefix='santa-') as tmp:
+        config = Path(tmp)/'santa.config'
+        gui_config(config, engine)
+        return run(share, config, engine, mode, env, wsl)
+
+
+if __name__ == '__main__':
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        sys.exit(0)
+    except (RuntimeError, OSError) as error:
+        sys.exit(f'Santa Express: {error}')

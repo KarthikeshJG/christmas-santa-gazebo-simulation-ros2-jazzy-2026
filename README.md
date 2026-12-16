@@ -35,6 +35,8 @@ The plugin moves Santa’s forearm and selects one of five wrapping colours. At 
 
 Clone the project and open `docs/index.html` in a browser. Keep the neighbouring `media/` folder. The workshop starts with WSL 2 and Ubuntu 24.04, then covers Jazzy, Gazebo Harmonic, package creation, mesh placement, teleoperation, feedback control and testing. Blender is optional.
 
+**On Windows before class**, use WSL 2 with Ubuntu 24.04. Update the graphics driver in Windows and run `wsl --update` in PowerShell. Keep the display driver on the Windows side. See [NVIDIA’s WSL guide](https://docs.nvidia.com/cuda/wsl-user-guide/index.html) and the [graphics checklist](#check-your-graphics).
+
 With ROS 2 Jazzy installed in Ubuntu 24.04, run
 
 ```bash
@@ -48,10 +50,47 @@ cd ~/santa_ws
 colcon build --packages-select santa_express --cmake-args -DCMAKE_BUILD_TYPE=Release
 source install/setup.bash
 python3 src/santa_express/tests/check.py
+ros2 run santa_express fly --check-gpu
 ros2 run santa_express fly
 ```
 
 In future terminals, source both setup files, then run `ros2 run santa_express fly`. Close the flight deck to end a session.
+
+## Check your graphics
+
+In a sourced Ubuntu terminal, `ros2 run santa_express fly --check-gpu` tests OpenGL without starting a world. The launcher checks WSLg’s D3D12 adapter in a separate process. It prefers NVIDIA when available and uses OGRE 1 on WSL to limit memory growth during long flights. Native Linux keeps OGRE 2. These settings apply only to this launch.
+
+| What you see | What to do |
+| --- | --- |
+| `OpenGL probe: D3D12 (NVIDIA GeForce RTX 3060 Laptop GPU)` | The check passed on an RTX 3060. Other GPU names are valid. Launch and look for the same GPU in the **Gazebo (ogre)** line. |
+| `llvmpipe` or `Graphics mode: software` | The CPU is drawing the scene. You can still fly. Reduce the window size if needed. |
+| `No DISPLAY` | Check that `wsl --list --verbose` shows version 2 in PowerShell and follow [Microsoft’s WSLg setup](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps). |
+| `glxinfo` missing | Run `sudo apt install mesa-utils libgl1-mesa-dri` in Ubuntu. |
+
+**On a laptop with two GPUs**, use this check to confirm that WSL can select NVIDIA. The command fails if the probe finds a different GPU.
+
+```bash
+ros2 run santa_express fly --renderer nvidia --check-gpu
+```
+
+For class, use the default `ros2 run santa_express fly`. If the GPU probe fails, the launcher tries CPU rendering. If the accelerated GUI exits with an error, the launcher retries the GUI once on the CPU while the server keeps the world running. If the window stays black or freezes, close the flight deck or press Ctrl+C before starting the CPU version.
+
+```bash
+ros2 run santa_express fly --renderer software
+```
+
+**Already cloned an earlier version?** Save local edits first. From a fresh Ubuntu terminal, update the checkout and rebuild the installed launcher.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+cd ~/santa_ws
+git -C src/santa_express pull --ff-only
+colcon build --packages-select santa_express --cmake-args -DCMAKE_BUILD_TYPE=Release
+source install/setup.bash
+ros2 run santa_express fly --check-gpu
+```
+
+See [WSLg GPU selection](https://github.com/microsoft/wslg/wiki/GPU-selection-in-WSLg), [Gazebo rendering help](https://gazebosim.org/docs/harmonic/troubleshooting/) and the [workshop troubleshooting steps](https://karthikeshjg.github.io/christmas-santa-gazebo-simulation-ros2-jazzy-2026/#fix).
 
 ## Find the controls
 
@@ -89,7 +128,7 @@ Edit `worlds/layout.json`, then run `python3 tools/layout.py` from the repositor
 
 ## Check the simulation
 
-From the sourced workspace root run `bash src/santa_express/tests/smoke.sh` for a separate headless run. The flight deck defaults to ROS domain 24, local discovery and Gazebo partition polar_express. The smoke test uses domain 87 and its own partition.
+Run `python3 src/santa_express/tests/graphics.py` from the workspace root to test adapter selection and failure handling with simulated probe results. From the sourced workspace root run `bash src/santa_express/tests/smoke.sh` for a separate headless run. The flight deck defaults to ROS domain 24, local discovery and Gazebo partition polar_express. The smoke test uses domain 87 and its own partition.
 
 Source code is MIT licensed as declared in package.xml. See [ASSETS.md](ASSETS.md) for art credits.
 

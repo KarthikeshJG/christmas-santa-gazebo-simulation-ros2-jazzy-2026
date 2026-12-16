@@ -206,8 +206,11 @@ def main():
     root.after(4500, lambda: camera(True) if not following else None)
     try:
         root.mainloop()
+    except KeyboardInterrupt:
+        pass
     finally:
-        driver.publish(Twist())
+        if rclpy.ok():
+            driver.publish(Twist())
         node.destroy_node()
         rclpy.try_shutdown()
 
