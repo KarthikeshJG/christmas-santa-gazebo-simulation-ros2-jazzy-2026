@@ -2,7 +2,7 @@
 
 [![Watch the Gazebo flight](docs/media/poster.jpg)](docs/media/flight.mp4)
 
-[Watch the 24-second demo](docs/media/flight.mp4) · [Workshop HTML](docs/index.html) · [Asset credits](ASSETS.md)
+[Watch the 24-second demo](docs/media/flight.mp4) · [Open the interactive workshop](https://karthikeshjg.github.io/christmas-santa-gazebo-simulation-ros2-jazzy-2026/) · [Asset credits](ASSETS.md)
 
 Fly Santa and two reindeer above a snowy town. Send a ROS 2 command, watch Santa wave and follow a randomly wrapped parcel to the ground. The simulation uses a force-controlled body with articulated visual models and physical parcels.
 
